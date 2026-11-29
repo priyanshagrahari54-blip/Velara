@@ -396,6 +396,30 @@ export class GameVehicle {
       g.add(spot);
       this.spots.push(spot);
     }
+    // headlight glow sprites — visible cone of light at night
+    const glowTex = (() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+      grad.addColorStop(0.3, 'rgba(200,220,255,0.5)');
+      grad.addColorStop(1, 'rgba(180,200,255,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    })();
+    this.headGlow = [];
+    for (const sx of [0.62, -0.62]) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, transparent: true, opacity: 0,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+      }));
+      sp.position.set(sx, 0.25, -L / 2 + 0.1);
+      sp.scale.set(1.5, 1.5, 1);
+      g.add(sp);
+      this.headGlow.push(sp);
+    }
   }
 
   _initSmoke() {
@@ -687,6 +711,9 @@ export class GameVehicle {
     // headlights dim in daytime
     const day = env.timeName === 'day';
     for (const s of this.spots) s.intensity = day ? 12 : this.preset.spotI;
+    // headlight glow sprites
+    const glowOp = day ? 0 : (env.timeName === 'night' ? 0.7 : env.timeName === 'dusk' ? 0.35 : 0.15);
+    for (const sp of this.headGlow) sp.material.opacity = glowOp;
 
     // REMASTER: police lightbar flash (BarBlue/BarRed alternate strobe)
     if (this.barMats) {

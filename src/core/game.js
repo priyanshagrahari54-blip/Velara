@@ -12,6 +12,7 @@ import { buildCity, EXTENT } from '../world/city.js';
 import { createFoliage } from '../world/foliage.js';
 import { TrafficSystem } from '../world/traffic.js';
 import { PedestrianSystem } from '../world/pedestrians.js';
+import { AnimalSystem } from '../world/animals.js';
 
 import { Player } from '../gameplay/player.js';
 import { GameVehicle, VEHICLE_PRESETS, getVehiclePhysMat } from '../gameplay/vehicle.js';
@@ -155,7 +156,14 @@ export class VelaraGame {
         ? { x: this.activeVehicle.body.position.x, z: this.activeVehicle.body.position.z,
             speedKmh: Math.abs(this.activeVehicle.getSpeedKmh()) }
         : { x: this.player.position.x, z: this.player.position.z, speedKmh: 0 }),
-      this.profile === 'g560' ? 10 : 22);
+      this.profile === 'g560' ? 12 : 28);
+    // animals: birds (flock overhead) + stray dogs (ground wander/chase)
+    this.animals = new AnimalSystem(
+      this.scene,
+      () => (this.activeVehicle
+        ? { x: this.activeVehicle.body.position.x, z: this.activeVehicle.body.position.z }
+        : { x: this.player.position.x, z: this.player.position.z }),
+      this.city.ROADS, EXTENT);
     this.world.addContactMaterial(new CANNON.ContactMaterial(
       getVehiclePhysMat(), this.traffic.trafficMat, { friction: 0.2, restitution: 0.05 }));
 
@@ -833,6 +841,7 @@ export class VelaraGame {
 
     // ---------------------------------------------------- pedestrians
     this.peds.update(dt);
+    this.animals.update(dt);
 
     // -------------------------------------------------------- environment
     this.env.update(dt, this.camera);

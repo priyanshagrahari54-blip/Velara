@@ -315,8 +315,8 @@ export function buildCity(scene, world, opts = {}) {
   scene.add(groundMesh);
 
   const roadMat = new THREE.MeshStandardMaterial({
-    map: roadTex, color: 0x99a0a8, roughness: 0.72, metalness: 0.08,
-    envMapIntensity: 0.7,
+    map: roadTex, color: 0x99a0a8, roughness: 0.62, metalness: 0.15,
+    envMapIntensity: 1.0,
   });
   const LEN = EXTENT * 2 + 30;
   // 60fps: saare 16 road-planes ek hi merged geometry (16 draws -> 1)
@@ -1130,8 +1130,8 @@ export function buildCity(scene, world, opts = {}) {
       const tex = new THREE.CanvasTexture(cnv);
       tex.colorSpace = THREE.SRGBColorSpace;
       const gmat = new THREE.PointsMaterial({
-        map: tex, size: 7.5, sizeAttenuation: true, transparent: true,
-        depthWrite: false, blending: THREE.AdditiveBlending,
+        map: tex, size: 10, sizeAttenuation: true, transparent: true,
+        depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
       });
       lampGlowMat = gmat; // env-driven: overcast/day par 0, night par halke warm halo
       scene.add(new THREE.Points(geo, gmat));

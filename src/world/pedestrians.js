@@ -42,7 +42,6 @@ export class PedestrianSystem {
     const pants = PANTS[(Math.random() * PANTS.length) | 0].color.getHex();
 
     // 60fps: vertex-colors + EK shared material (program switches zero).
-    // torso+head merged (6 -> 5 meshes); limbs pivot-animation ke liye alag.
     const colGeo = (geo, hex) => {
       const n = geo.attributes.position.count;
       const arr = new Float32Array(n * 3);
@@ -53,7 +52,7 @@ export class PedestrianSystem {
     };
     const mkLimb = (w, h, d, hex, px, py) => {
       const geo = colGeo(new THREE.BoxGeometry(w, h, d), hex);
-      geo.translate(0, -h / 2, 0); // pivot at top (hip / shoulder)
+      geo.translate(0, -h / 2, 0);
       const m = new THREE.Mesh(geo, PED_MAT);
       m.position.set(px, py, 0);
       return m;
@@ -62,6 +61,24 @@ export class PedestrianSystem {
     const legR = mkLimb(0.13, 0.55, 0.15, pants, -0.10, 0.55);
     const armL = mkLimb(0.10, 0.48, 0.12, shirt, 0.27, 1.12);
     const armR = mkLimb(0.10, 0.48, 0.12, shirt, -0.27, 1.12);
+    // add a bag/backpack variation for visual diversity
+    const hasBag = Math.random() < 0.3;
+    const bagMeshes = [];
+    if (hasBag) {
+      const bag = colGeo(new THREE.BoxGeometry(0.22, 0.3, 0.12), 0x2a2a30);
+      const bagM = new THREE.Mesh(bag, PED_MAT);
+      bagM.position.set(0, 0.85, -0.16);
+      group.add(bagM);
+      bagMeshes.push(bagM);
+    }
+    // hat variation
+    const hasHat = Math.random() < 0.25;
+    if (hasHat) {
+      const hat = colGeo(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 8), 0x1a1a1a);
+      const hatM = new THREE.Mesh(hat, PED_MAT);
+      hatM.position.set(0, 1.45, 0);
+      group.add(hatM);
+    }
     const core = new THREE.Mesh(mergeGeometries([
       colGeo(new THREE.BoxGeometry(0.42, 0.60, 0.24).translate(0, 0.85, 0), shirt),
       colGeo(new THREE.SphereGeometry(0.155, 8, 6).translate(0, 1.31, 0), skin),
@@ -73,12 +90,13 @@ export class PedestrianSystem {
       group, legL, legR, armL, armR,
       pos: new THREE.Vector3(),
       axis: 'z', line: 0, sign: 1,
-      speed: 1.1 + Math.random() * 0.5,
+      speed: 0.8 + Math.random() * 0.7,   // more variety
       phase: Math.random() * 10,
       panic: 0, fleeX: 0, fleeZ: 0,
       down: 0, downDir: 1,
       scanT: Math.random() * 0.25,
       crossing: false, wasInBand: false,
+      idleT: 0,   // v0.11: occasional idle/look-around
     };
   }
 
@@ -150,6 +168,14 @@ export class PedestrianSystem {
         speed = 3.4;
         const away = p.axis === 'z' ? (p.pos.z - p.fleeZ) : (p.pos.x - p.fleeX);
         if (Math.abs(away) > 0.5) p.sign = away > 0 ? 1 : -1;
+      }
+      // v0.11: occasional idle — stop, look around, resume
+      if (p.panic <= 0 && p.down <= 0) {
+        p.idleT -= dt;
+        if (p.idleT <= 0 && Math.random() < dt * 0.08) {
+          p.idleT = 1.5 + Math.random() * 2;   // stop 1.5-3.5s
+        }
+        if (p.idleT > 0) speed = 0;
       }
 
       const step = speed * dt;
