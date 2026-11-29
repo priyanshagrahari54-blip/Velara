@@ -15,14 +15,14 @@ export class CameraRig {
     this.getMode = getMode;
 
     this.yaw = Math.PI;
-    this.pitch = 0.16;
-    this.dist = 4.6;
+    this.pitch = 0.28;
+    this.dist = 6.5;
     this.distToggle = 0;
     this.mouseYawOffset = 0;
     this.smoothCarYaw = 0;
     this.shake = 0;
     this.introT = 0;
-    this.fovCurrent = 62;
+    this.fovCurrent = 70;
 
     // aim mode (over-the-shoulder) + recoil spring
     this.aimBlend = 0;
@@ -65,8 +65,8 @@ export class CameraRig {
   cycleDist() {
     this.distToggle = (this.distToggle + 1) % 2;
     this.dist = this.getMode() === 'car'
-      ? [8.2, 12.5][this.distToggle]
-      : [4.6, 7.5][this.distToggle];
+      ? [9.5, 13.5][this.distToggle]
+      : [6.5, 9.5][this.distToggle];
   }
 
   update(dt) {
@@ -193,9 +193,9 @@ export class CameraRig {
     }
 
     // ---------------- speed FOV (+ aim zoom) ----------------
-    const targetFov = 62 + (mode === 'car'
+    const targetFov = 70 + (mode === 'car'
       ? Math.min(this.car.getSpeedKmh(), 160) * 0.055
-      : -this.aimBlend * 14);
+      : -this.aimBlend * 12);
     if (Math.abs(targetFov - this.fovCurrent) > 0.05) {
       this.fovCurrent += (targetFov - this.fovCurrent) * Math.min(1, dt * 4);
       this.camera.fov = this.fovCurrent;

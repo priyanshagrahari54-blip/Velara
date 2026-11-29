@@ -20,7 +20,7 @@ export class AudioEngine {
     this.master.connect(ctx.destination);
 
     this.musicGain = ctx.createGain();
-    this.musicGain.gain.value = 0.34;
+    this.musicGain.gain.value = 0.18;
     this.musicGain.connect(this.master);
 
     this.sfxGain = ctx.createGain();
@@ -254,92 +254,69 @@ export class AudioEngine {
   // ----------------------------------------------------------- music loop
   toggleMusic() {
     this.musicOn = !this.musicOn;
-    if (this.ctx) this.musicGain.gain.setTargetAtTime(this.musicOn ? 0.34 : 0, this.ctx.currentTime, 0.2);
+    if (this.ctx) this.musicGain.gain.setTargetAtTime(this.musicOn ? 0.18 : 0, this.ctx.currentTime, 0.5);
     return this.musicOn;
   }
 
-  // chords: Am  F  C  G  (synthwave staple)
+  // Minimal ambient drone — NOT annoying synthwave. Slow evolving pad,
+  // no drums, no bassline, no snare. Just atmosphere.
   _chordForStep(step) {
-    const chords = [
-      [110.0, 220.0, 261.63, 329.63],   // Am
-      [87.31, 174.61, 220.0, 349.23],   // F
-      [130.81, 196.0, 261.63, 329.63],  // C
-      [98.0, 196.0, 246.94, 293.66],    // G
-    ];
-    return chords[Math.floor(step / 16) % 4];
+    // pentatonic — always pleasant, never dissonant
+    const pent = [220.0, 246.94, 277.18, 329.63, 369.99];
+    const root = pent[Math.floor(step / 32) % pent.length];
+    return [root, root * 1.5, root * 2, root * 2.5];
   }
 
   _scheduleStep(step, t) {
     const ctx = this.ctx;
     const chord = this._chordForStep(step);
-    const bar8 = step % 16;
+    const bar = step % 32;
 
-    // pad at chord start
-    if (bar8 === 0) {
-      chord.forEach((f, i) => {
-        [0, 0.4].forEach((detune) => {
-          const o = ctx.createOscillator(); o.type = 'sawtooth';
-          o.frequency.value = f; o.detune.value = detune ? 7 : -7;
-          const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 750;
-          const g = ctx.createGain();
-          const dur = this.stepDur * 16;
-          g.gain.setValueAtTime(0, t);
-          g.gain.linearRampToValueAtTime(i === 0 ? 0.05 : 0.032, t + 0.5);
-          g.gain.setValueAtTime(i === 0 ? 0.05 : 0.032, t + dur - 0.7);
-          g.gain.linearRampToValueAtTime(0, t + dur);
-          o.connect(flt); flt.connect(g); g.connect(this.musicGain);
-          o.start(t); o.stop(t + dur + 0.05);
-        });
-      });
-    }
-
-    // bass 8ths
-    const root = chord[0];
-    const mult = [1, 1, 2, 1, 1, 2, 1, 1.5][bar8 % 8];
-    {
-      const o = ctx.createOscillator(); o.type = 'square';
-      o.frequency.value = root * mult;
-      const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 320;
+    // slow evolving pad — one note every 8 steps (very sparse)
+    if (bar % 8 === 0) {
+      const f = chord[Math.floor(step / 8) % chord.length];
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = f;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.value = 600;
       const g = ctx.createGain();
-      g.gain.setValueAtTime(0.16, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + this.stepDur * 0.95);
+      const dur = this.stepDur * 16;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.08, t + dur * 0.3);
+      g.gain.linearRampToValueAtTime(0, t + dur);
       o.connect(flt); flt.connect(g); g.connect(this.musicGain);
-      o.start(t); o.stop(t + this.stepDur);
+      o.start(t); o.stop(t + dur + 0.1);
+
+      // octave above, softer, detuned
+      const o2 = ctx.createOscillator();
+      o2.type = 'triangle';
+      o2.frequency.value = f * 2;
+      o2.detune.value = 5;
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0, t);
+      g2.gain.linearRampToValueAtTime(0.04, t + dur * 0.4);
+      g2.gain.linearRampToValueAtTime(0, t + dur);
+      o2.connect(flt);
+      const flt2 = ctx.createBiquadFilter();
+      flt2.type = 'lowpass'; flt2.frequency.value = 1200;
+      o2.disconnect(); o2.connect(flt2); flt2.connect(g2); g2.connect(this.musicGain);
+      o2.start(t); o2.stop(t + dur + 0.1);
     }
 
-    // kick (quarters)
-    if (bar8 % 2 === 0) {
-      const o = ctx.createOscillator(); o.type = 'sine';
-      o.frequency.setValueAtTime(130, t);
-      o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+    // occasional soft low rumble (every 32 steps)
+    if (bar === 0 && step % 64 === 0) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(chord[0] * 0.5, t);
+      o.frequency.linearRampToValueAtTime(chord[0] * 0.4, t + this.stepDur * 32);
       const g = ctx.createGain();
-      g.gain.setValueAtTime(0.5, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.06, t + 2);
+      g.gain.linearRampToValueAtTime(0, t + this.stepDur * 32);
       o.connect(g); g.connect(this.musicGain);
-      o.start(t); o.stop(t + 0.25);
-    }
-
-    // hat (offbeat 8ths)
-    if (bar8 % 2 === 1) {
-      const n = ctx.createBufferSource(); n.buffer = this.noiseBuf;
-      n.playbackRate.value = 1.6;
-      const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.09, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-      n.connect(f); f.connect(g); g.connect(this.musicGain);
-      n.start(t); n.stop(t + 0.07);
-    }
-
-    // snare beats 2 & 4
-    if (bar8 % 4 === 2) {
-      const n = ctx.createBufferSource(); n.buffer = this.noiseBuf;
-      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 0.8;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.16, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-      n.connect(f); f.connect(g); g.connect(this.musicGain);
-      n.start(t); n.stop(t + 0.16);
+      o.start(t); o.stop(t + this.stepDur * 32 + 0.1);
     }
   }
 

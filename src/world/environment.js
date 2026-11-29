@@ -14,28 +14,27 @@ const PRESETS = {
     moonVisible: false, envStrip: 0x8f99a4,
   },
   night: {
-    skyTop: 0x070b1a, skyBottom: 0x1a2c52,   // bright horizon — "sky nahi dikhta" fix
+    skyTop: 0x070b1a, skyBottom: 0x1a2c52,
     fogColor: 0x101a2e, fogDensity: 0.0034,
     sunColor: 0xbdd4ff, sunIntensity: 2.4, sunPos: [140, 240, 90],
-    hemiSky: 0x33486b, hemiGround: 0x14161d, hemiIntensity: 0.95,
-    stars: 1.0, lampIntensity: 55, windowGlow: 1.7, exposure: 1.32,
+    hemiSky: 0x33486b, hemiGround: 0x14161d, hemiIntensity: 1.2,
+    stars: 1.0, lampIntensity: 55, windowGlow: 1.7, exposure: 1.4,
     moonVisible: true, envStrip: 0x24385e,
   },
   dusk: { // GOLDEN HOUR — user-approved art direction (Style B, GTA5 sunset)
-    // deep pass: sun更低 => lambi chhayaayein; amber haze; warm bounce
     skyTop: 0x3d2a63, skyBottom: 0xffa64d,
     fogColor: 0x9a5c30, fogDensity: 0.0022,
     sunColor: 0xff9840, sunIntensity: 4.1, sunPos: [320, 42, -100],
-    hemiSky: 0x9a7a92, hemiGround: 0x4a3018, hemiIntensity: 0.82,
-    stars: 0.05, lampIntensity: 15, windowGlow: 0.42, exposure: 1.12,
+    hemiSky: 0xc99a8a, hemiGround: 0x5a3818, hemiIntensity: 1.6,
+    stars: 0.05, lampIntensity: 15, windowGlow: 0.42, exposure: 1.25,
     moonVisible: false, envStrip: 0xb06434,
   },
   day: {
     skyTop: 0x5f9fd8, skyBottom: 0xdfeaf2,
     fogColor: 0xc9dbe8, fogDensity: 0.0016,
     sunColor: 0xfff2dd, sunIntensity: 3.1, sunPos: [180, 320, 120],
-    hemiSky: 0xbcd6ea, hemiGround: 0x59616b, hemiIntensity: 1.0,
-    stars: 0.0, lampIntensity: 0, windowGlow: 0.06, exposure: 1.0,
+    hemiSky: 0xbcd6ea, hemiGround: 0x59616b, hemiIntensity: 1.5,
+    stars: 0.0, lampIntensity: 0, windowGlow: 0.06, exposure: 1.2,
     moonVisible: false, envStrip: 0x7fa8cf,
   },
 };

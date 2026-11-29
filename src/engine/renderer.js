@@ -18,7 +18,7 @@ export function createRenderer(container, { antialias = true } = {}) {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.35;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
@@ -61,7 +61,7 @@ const GradeShader = {
       c.rgb = mix(vec3(lum), c.rgb, 1.10);
       // vignette
       vec2 d = vUv - 0.5;
-      c.rgb *= 1.0 - dot(d, d) * 0.58;
+      c.rgb *= 1.0 - dot(d, d) * 0.35;
       // film grain (subtle, animated)
       float g = fract(sin(dot(vUv + fract(uTime * 0.37), vec2(12.9898, 78.233))) * 43758.5453);
       c.rgb += (g - 0.5) * 0.012;
@@ -81,7 +81,7 @@ export function createPostFX(renderer, scene, camera) {
     });
     const composer = new EffectComposer(renderer, target);
     composer.addPass(new RenderPass(scene, camera));
-    const bloom = new UnrealBloomPass(size.clone(), 0.55, 0.75, 0.82);
+    const bloom = new UnrealBloomPass(size.clone(), 0.35, 0.6, 0.85);
     composer.addPass(bloom);
     const grade = new ShaderPass(GradeShader);
     composer.addPass(grade);
