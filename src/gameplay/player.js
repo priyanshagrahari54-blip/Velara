@@ -6,9 +6,9 @@ import * as CANNON from 'cannon-es';
 // VELARA player: capsule physics body + articulated hero mesh
 // ---------------------------------------------------------------------------
 
-const WALK = 3.8;
-const RUN = 8.0;
-const JUMP_V = 6.2;
+const WALK = 5.0;
+const RUN = 9.0;
+const JUMP_V = 6.5;
 
 export class Player {
   constructor(scene, world, groundMat, spawn) {
@@ -34,7 +34,7 @@ export class Player {
 
     this.grounded = false;
     this.phase = 0;
-    this.facing = 0;
+    this.facing = Math.PI;   // match camera initial yaw — no auto-follow drift
     this.speed2d = 0;
 
     // weapon pose state (driven by WeaponManager via game)
@@ -181,7 +181,7 @@ export class Player {
     // ground ray (ignores player's own body via collision filters)
     const p = this.body.position;
     const from = new CANNON.Vec3(p.x, p.y, p.z);
-    const to = new CANNON.Vec3(p.x, p.y - 0.62, p.z);
+    const to = new CANNON.Vec3(p.x, p.y - 0.7, p.z);
     const result = new CANNON.RaycastResult();
     this.world.raycastClosest(from, to, {
       collisionFilterGroup: 4, collisionFilterMask: 1 | 8, skipBackfaces: true,

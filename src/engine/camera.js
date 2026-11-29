@@ -48,6 +48,7 @@ export class CameraRig {
   setAiming(v) { this._aimTarget = v ? 1 : 0; }
 
   applyLook(dx, dy) {
+    if (this.introT > 0) return;   // no look during intro cinematic
     const sens = 0.0023;
     this._lookIdle = 0;   // v0.9.0: manual look ne auto-follow ko pause kiya
     if (this.getMode() === 'car') {
@@ -107,16 +108,17 @@ export class CameraRig {
       // player ke peeche ho kar aata hai. Manual look ke ~1.6s baad resume,
       // aiming par band (crosshair hi boss hai tab).
       this._lookIdle = (this._lookIdle ?? 0) + dt;
-      // rukne ke baad bhi 1.5s tak settle karta hai (GTA feel)
-      if (this.followSpeed > 0.5) this._followHold = 2.5;
+      // v0.10.3: auto-follow ONLY when player stops — no fighting during movement
+      if (this.followSpeed > 0.5) this._followHold = 4.0;   // moving: arm hold
       else this._followHold = Math.max(0, (this._followHold || 0) - dt);
       if (this.autoFollow !== false && this._aimTarget < 0.5 &&
-          this._lookIdle > 1.6 && this.followYaw !== undefined &&
-          this.followYaw !== null && this._followHold > 0) {
+          this._lookIdle > 2.0 && this.followYaw !== undefined &&
+          this.followYaw !== null && this._followHold > 0 &&
+          this.followSpeed < 0.5) {   // ONLY when stopped — recenter behind player
         let diff = this.followYaw - this.yaw;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        this.yaw += diff * Math.min(1, dt * 2.2);   // v0.9.0: responsive settle
+        this.yaw += diff * Math.min(1, dt * 2.5);   // faster catch-up when stopped
       }
       yaw = this.yaw;
       this.player.headPosition(this._v1);

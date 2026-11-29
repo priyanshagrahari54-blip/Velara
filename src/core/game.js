@@ -27,7 +27,7 @@ import { MissionManager } from '../gameplay/missions.js';
 import { AudioEngine } from '../audio/audio.js';
 import { UI } from '../ui/ui.js';
 
-const PLAYER_SPAWN = { x: 10, y: 1.1, z: -10 };
+const PLAYER_SPAWN = { x: 10, y: 0.6, z: -10 };
 
 // the garage: vehicles spread to plaza corners — player ko 10m+ clear space
 const VEHICLE_SPAWNS = [
@@ -299,7 +299,7 @@ export class VelaraGame {
       this.ui.showBusted(false);
       this.police.clear();
       if (this.mode === 'car') this.toggleCar();   // gaadi chhod do
-      this.player.body.position.set(PLAYER_SPAWN.x, PLAYER_SPAWN.y + 0.6, PLAYER_SPAWN.z);
+      this.player.body.position.set(PLAYER_SPAWN.x, PLAYER_SPAWN.y, PLAYER_SPAWN.z);
       this.player.body.velocity.setZero();
       this.player.body.angularVelocity.setZero();
       this._bustedLock = false;
@@ -506,7 +506,7 @@ export class VelaraGame {
       const r = new THREE.Vector3(1, 0, 0).applyQuaternion(this.car.group.quaternion);
       const c = this.car.body.position;
       this.mode = 'foot';
-      this.player.respawn(c.x + r.x * 2.4, c.y + 0.8, c.z + r.z * 2.4);
+      this.player.respawn(c.x + r.x * 2.4, 0.6, c.z + r.z * 2.4);
       this.player.addToWorld();
       this.player.group.visible = true;
       this.weapons.setEnabled(true);
@@ -514,7 +514,7 @@ export class VelaraGame {
       this.ui.showSpeedo(false);
       this.ui.showWeapon(true);
       if (this.ui.setTouchMode) this.ui.setTouchMode('foot');
-      this.cameraRig.dist = 4.6;
+      this.cameraRig.dist = 6.5;
     }
   }
 
