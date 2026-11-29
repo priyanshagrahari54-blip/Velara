@@ -27,15 +27,15 @@ import { MissionManager } from '../gameplay/missions.js';
 import { AudioEngine } from '../audio/audio.js';
 import { UI } from '../ui/ui.js';
 
-const PLAYER_SPAWN = { x: 6.5, y: 1.1, z: 7.5 };
+const PLAYER_SPAWN = { x: 10, y: 1.1, z: -10 };
 
-// the garage: 4 vehicles on the spawn plaza, each a different personality
+// the garage: vehicles spread to plaza corners — player ko 10m+ clear space
 const VEHICLE_SPAWNS = [
-  { p: 'coupe', x: 7, y: 1.15, z: 12, yaw: -0.3 },
-  { p: 'muscle', x: -11, y: 1.15, z: 10, yaw: 2.6 },
-  { p: 'hatch', x: 12, y: 1.15, z: -8, yaw: -0.4 },
-  { p: 'van', x: -9, y: 1.15, z: -11, yaw: 0.3 },
-  { p: 'police', x: 16, y: 1.15, z: 6, yaw: -1.2 },
+  { p: 'coupe', x: 16, y: 1.15, z: 16, yaw: -0.3 },
+  { p: 'muscle', x: -16, y: 1.15, z: 16, yaw: 2.6 },
+  { p: 'hatch', x: 16, y: 1.15, z: -16, yaw: -0.4 },
+  { p: 'van', x: -16, y: 1.15, z: -16, yaw: 0.3 },
+  { p: 'police', x: 22, y: 1.15, z: 0, yaw: -1.2 },
 ];
 
 export class VelaraGame {

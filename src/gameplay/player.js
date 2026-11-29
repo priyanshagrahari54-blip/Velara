@@ -6,9 +6,9 @@ import * as CANNON from 'cannon-es';
 // VELARA player: capsule physics body + articulated hero mesh
 // ---------------------------------------------------------------------------
 
-const WALK = 4.3;
-const RUN = 7.4;
-const JUMP_V = 7.0;
+const WALK = 3.8;
+const RUN = 8.0;
+const JUMP_V = 6.2;
 
 export class Player {
   constructor(scene, world, groundMat, spawn) {
@@ -22,12 +22,13 @@ export class Player {
       material: this.physMat,
       position: new CANNON.Vec3(spawn.x, spawn.y, spawn.z),
       fixedRotation: true,
-      linearDamping: 0.02,
+      linearDamping: 0.15,
       collisionFilterGroup: 2,
       collisionFilterMask: -1,
     });
-    body.addShape(new CANNON.Sphere(0.42), new CANNON.Vec3(0, 0, 0));
-    body.addShape(new CANNON.Sphere(0.34), new CANNON.Vec3(0, 0.8, 0));
+    // single sphere — smoother sliding, no edge-catching (two-sphere gap
+    // pe atak jata tha). Player spawn ke turant baad movement smooth.
+    body.addShape(new CANNON.Sphere(0.5), new CANNON.Vec3(0, 0, 0));
     body.allowSleep = false;
     world.addBody(body);
 
@@ -204,9 +205,8 @@ export class Player {
 
     const vel = this.body.velocity;
     if (this.grounded) {
-      // REMASTER: momentum feel — accel derawar (8), rukne par halka slide (4.5)
       const moving = len > 0.01;
-      const k = Math.min(1, dt * (moving ? 13 : 7));   // v0.9.0: GTA-snappy
+      const k = Math.min(1, dt * (moving ? 14 : 12));  // responsive start + quick stop
       vel.x += (vx - vel.x) * k;
       vel.z += (vz - vel.z) * k;
       if (input.jump) {

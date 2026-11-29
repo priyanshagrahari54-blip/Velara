@@ -70,7 +70,7 @@ export class AudioEngine {
   setEngine(rpm, throttle, active) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    const target = active ? 0.028 + throttle * 0.075 : 0;
+    const target = active ? 0.06 + throttle * 0.14 : 0;
     this.engGain.gain.setTargetAtTime(target, t, 0.08);
     const f = 55 + rpm * 165;
     this.engOsc1.frequency.setTargetAtTime(f, t, 0.05);
@@ -368,19 +368,17 @@ export class AudioEngine {
     // HEADLESS GUARD: QA swiftshader mein concurrent decode + running context
     // renderer crash karta hai (bisect confirmed). Real browsers theek chalte
     // hain — bare-page decode test (test/_ab.mjs) se verified.
-    const headless = navigator.webdriver === true;
+    const headless = navigator.webdriver === true;  // QA guard: swiftshader+decode crash
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const dctx = OAC ? new OAC(1, 1, 44100) : this.ctx;
     for (const n of NAMES) {
       if (this.samples[n]) continue;
-      if (headless) continue;
+      if (headless) continue;  // real phones: webdriver=false, samples load
       try {
         const res = await fetch(`assets/audio/${n}.wav`);
         if (!res.ok) continue;
         const buf = await res.arrayBuffer();
-        // sequential — audio thread par ek-ek file, pressure kam
         this.samples[n] = await dctx.decodeAudioData(buf);
-        await new Promise((r) => setTimeout(r, 80));
       } catch (e) { /* sample missing — synth fallback chalta rahega */ }
     }
     this._samplesLoading = false;
