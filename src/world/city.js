@@ -783,6 +783,7 @@ export function buildCity(scene, world, opts = {}) {
 
   // ------------------------------------------------------- blocks & buildings
   const beacons = [];
+  const _buildingList = [];  // track building positions for rooftop engine
   const sideMat = new THREE.MeshStandardMaterial({
     map: sidewalkTex, normalMap: sidewalkNormalTex,
     roughness: 0.9, metalness: 0.03,
@@ -824,6 +825,7 @@ export function buildCity(scene, world, opts = {}) {
   }
 
   function addBuilding(cx, cz, w, d, h, variant, pad) {
+    _buildingList.push({ x: cx, z: cz, topY: h, size: [w, h, d] });
     // v0.6.0: GLB kit mode — lot queue karo, async apply hoga (fallback neeche)
     if (kitMode) { pendingLots.push({ chunk: ADD, cx, cz, w, d, h, variant, pad }); return; }
     const y0 = 0.18;
@@ -1619,5 +1621,6 @@ export function buildCity(scene, world, opts = {}) {
     ROADS, EXTENT, collidableMeshes, update, resetProps, setPerf,
     metroPos, trafficLightGo, chunkStats,
     pickups, crates, coneMeshes, groundMat,
+    buildings: _buildingList, roadMat,
   };
 }

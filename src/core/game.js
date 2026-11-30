@@ -20,6 +20,16 @@ import { LODEngine } from '../engine/lod.js';
 import { ShadowEngine } from '../engine/shadows.js';
 import { FramePacer } from '../engine/framepacer.js';
 import { OcclusionEngine } from '../engine/occlusion.js';
+import { WeatherEngine } from '../engine/weather.js';
+import { WaterEngine } from '../engine/water.js';
+import { RagdollEngine } from '../engine/ragdoll.js';
+import { MotionBlurEngine } from '../engine/motionblur.js';
+import { DecalEngine } from '../engine/decal.js';
+import { CameraFXEngine } from '../engine/camerafx.js';
+import { createRooftopDetails } from '../engine/rooftop.js';
+import { VehicleVFXEngine } from '../engine/vehiclevfx.js';
+import { NightLifeEngine } from '../engine/nightlife.js';
+import { CrowdDensityEngine } from '../engine/crowd.js';
 
 import { Player } from '../gameplay/player.js';
 import { GameVehicle, VEHICLE_PRESETS, getVehiclePhysMat } from '../gameplay/vehicle.js';
@@ -194,6 +204,27 @@ export class VelaraGame {
     const sunLight = this.scene.children.find(c => c.isDirectionalLight);
     if (sunLight) {
       this.shadowEngine = new ShadowEngine(this.scene, sunLight, this.camera, this.quality.config);
+    }
+
+    // === GAMEPLAY VFX ENGINES ===
+    this.weather = new WeatherEngine(this.env, this.particles);
+    if (this.city && this.city.roadMat) this.weather.registerWetMaterial(this.city.roadMat);
+    this.water = new WaterEngine(this.scene);
+    this.ragdoll = new RagdollEngine(this.world, this.scene);
+    this.motionBlur = new MotionBlurEngine();
+    this.decals = new DecalEngine(this.scene);
+    this.cameraFX = new CameraFXEngine(this.camera);
+    this.vehicleVFX = new VehicleVFXEngine(this.particles, this.deformation);
+    this.vehicleVFX.register(this.activeVehicle);
+    // Night life — register glow materials from city
+    const glowMats = (this.city && this.city.winGlowMats) ? this.city.winGlowMats : [];
+    this.nightLife = new NightLifeEngine(this.env, glowMats);
+    for (const gm of glowMats) this.nightLife.registerFlicker(gm, { flickerChance: 0.002, pulseFreq: 0 });
+    // Crowd density
+    this.crowd = new CrowdDensityEngine(this.peds, this.player, this.env?.state || { hour: 12 });
+    // Rooftop details (skip on low tier)
+    if (!lowTier && this.city && this.city.buildings) {
+      this.rooftopDetails = createRooftopDetails(this.scene, this.city.buildings);
     }
 
     // Register active vehicle for deformation
@@ -941,6 +972,22 @@ export class VelaraGame {
 
     // -------------------------------------------------------- environment
     this.env.update(dt, this.camera);
+
+    // ----------------------------------------------- gameplay VFX engines
+    if (this.weather) this.weather.update(dt);
+    if (this.water) this.water.update(dt, this._totalTime || 0);
+    if (this.ragdoll) this.ragdoll.update(dt);
+    if (this.decals) this.decals.update(dt);
+    if (this.vehicleVFX) this.vehicleVFX.update(dt);
+    if (this.crowd) this.crowd.update(dt);
+    if (this.nightLife) {
+      const isNight = this.env && (this.env.state.timeOfDay === 'night' || this.env.state.timeOfDay === 'dusk');
+      this.nightLife.update(dt, this._totalTime || 0, isNight);
+    }
+    if (this.cameraFX) {
+      const spd = this.activeVehicle ? this.activeVehicle.getSpeedKmh() : 0;
+      this.cameraFX.update(dt, spd);
+    }
 
     // REMASTER: police pursuit + knockable props + shot-crime detection
     this.police.update(dt, this.player, this.activeVehicle, this.env, this.mode);
