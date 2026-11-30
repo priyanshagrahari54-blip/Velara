@@ -14,6 +14,9 @@ export function createRenderer(container, { antialias = true } = {}) {
   const renderer = new THREE.WebGLRenderer({
     antialias,
     powerPreference: 'high-performance',
+    stencil: false,            // save GPU memory bandwidth (no stencil buffer needed)
+    depth: true,
+    powerPreference: 'high-performance',
   });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -21,6 +24,8 @@ export function createRenderer(container, { antialias = true } = {}) {
   renderer.toneMappingExposure = 1.35;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // v0.12: performance optimizations
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.appendChild(renderer.domElement);
   return renderer;
 }

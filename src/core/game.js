@@ -16,6 +16,10 @@ import { AnimalSystem } from '../world/animals.js';
 import { ParticleEngine } from '../engine/particles.js';
 import { createStreetLife } from '../world/streetlife.js';
 import { DeformationEngine } from '../engine/deformation.js';
+import { LODEngine } from '../engine/lod.js';
+import { ShadowEngine } from '../engine/shadows.js';
+import { FramePacer } from '../engine/framepacer.js';
+import { OcclusionEngine } from '../engine/occlusion.js';
 
 import { Player } from '../gameplay/player.js';
 import { GameVehicle, VEHICLE_PRESETS, getVehiclePhysMat } from '../gameplay/vehicle.js';
@@ -175,6 +179,22 @@ export class VelaraGame {
       this.streetLife = createStreetLife(this.scene);
     }
     this.deformation = new DeformationEngine();
+
+    // === OPTIMIZATION ENGINES for 120fps ===
+    this.framePacer = new FramePacer(this.quality.config.targetFPS || 60);
+    this.lod = new LODEngine(this.scene, this.camera, this.quality.config);
+    this.occlusion = new OcclusionEngine(this.camera);
+    // Register objects with LOD/occlusion
+    this.lod.registerVehicles(this.vehicles);
+    this.lod.registerPedestrians(this.peds);
+    if (this.streetLife) this.lod.registerStreetLife(this.streetLife);
+    if (this.streetLife) this.occlusion.registerGroup(this.streetLife.group);
+
+    // Shadow engine — find the sun directional light
+    const sunLight = this.scene.children.find(c => c.isDirectionalLight);
+    if (sunLight) {
+      this.shadowEngine = new ShadowEngine(this.scene, sunLight, this.camera, this.quality.config);
+    }
 
     // Register active vehicle for deformation
     if (this.activeVehicle) {
@@ -672,24 +692,29 @@ export class VelaraGame {
   // ================================================================ loop
   _loop() {
     requestAnimationFrame(this._loop);
-    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const rawDt = Math.min(this.clock.getDelta(), 0.05);
+    // Frame pacer: smooth dt + fixed-step accumulator for physics stability at 120fps
+    const dt = this.framePacer
+      ? this.framePacer._smoothDt
+      : rawDt;
     if (this.state === 'playing') {
       this._update(dt);
       this.quality.frame(dt);
-      // ---- v0.9.0 dynamic resolution (DLSS-jaisa fallback): SAB tiers par.
-      // 60fps ke peeche render-scale apne aap girta/badhta hai — visuals
-      // (shadows/lights/view) kabhi downgrade nahi hote. Sirf sharpness
-      // adjust hoti hai, wapas recover bhi hoti hai.
+      // ---- v0.12: 120fps dynamic resolution — target is tier's targetFPS.
+      // Falls back gracefully if GPU can't sustain 120.
       if (this.state !== 'start') {
         this._dynT = (this._dynT || 0) + dt;
-        if (this._dynT > 2) {
+        if (this._dynT > 1.5) {
           this._dynT = 0;
           const f = this.quality.fps;
           const pr = this.quality.config.pixelRatio || 1;
+          const targetFPS = this.quality.config.targetFPS || 60;
           const cur = this._dynScale || pr;
-          const floor = Math.min(pr, Math.max(0.30, pr * 0.55));   // pr<0.3 par floor=pr
+          const floor = Math.min(pr, Math.max(0.30, pr * 0.45));
+          const lowThresh = targetFPS * 0.85;
+          const highThresh = targetFPS * 0.95;
           const nxt = Math.min(pr,
-            Math.max(floor, cur + (f < 52 ? -0.05 : f > 58 ? 0.05 : 0)));
+            Math.max(floor, cur + (f < lowThresh ? -0.04 : f > highThresh ? 0.04 : 0)));
           if (Math.abs(nxt - cur) > 0.001) {
             this._dynScale = nxt;
             this.renderer.setPixelRatio(nxt);
@@ -723,9 +748,10 @@ export class VelaraGame {
       const mem = performance.memory ? `${(performance.memory.usedJSHeapSize / 1048576).toFixed(0)}MB` : 'n/a';
       const cs = this.city.chunkStats();
       const ps = this.peds.stats();
+      const fpInfo = this.framePacer ? ` | jitter ${(this.framePacer.jitter * 100).toFixed(0)}%` : '';
       this.ui.updateDebug([
-        `FPS ${this.quality.fps.toFixed(0)} | ${this.quality.config.label} | view ${this.quality.config.viewDist || 260}m`,
-        `GPU ${this._gpuInfo} | scale ${(this.quality.config.pixelRatio || 1)}`,
+        `FPS ${this.quality.fps.toFixed(0)}${fpInfo} | ${this.quality.config.label} | view ${this.quality.config.viewDist || 260}m`,
+        `GPU ${this._gpuInfo} | scale ${(this._dynScale || this.quality.config.pixelRatio || 1).toFixed(2)}`,
         `draws ${inf.render.calls} | tris ${(inf.render.triangles / 1000).toFixed(0)}k`,
         `geoms ${inf.memory.geometries} | tex ${inf.memory.textures} | heap ${mem}`,
         `chunks ${cs.visible}/${cs.total} | peds ${ps.count} (${ps.walking}w/${ps.panicking}p/${ps.down}d)`,
@@ -902,6 +928,16 @@ export class VelaraGame {
       }
     }
     if (this.streetLife) this.streetLife.update(dt, this._totalTime || 0);
+
+    // ----------------------------------------------- optimization engines
+    if (this.lod) this.lod.update(dt);
+    if (this.occlusion) this.occlusion.update();
+    if (this.shadowEngine) {
+      const pp = this.activeVehicle
+        ? this.activeVehicle.body.position
+        : this.player.position;
+      this.shadowEngine.update(dt, pp);
+    }
 
     // -------------------------------------------------------- environment
     this.env.update(dt, this.camera);

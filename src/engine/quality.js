@@ -5,6 +5,19 @@
 // ---------------------------------------------------------------------------
 
 const TIERS = {
+  ultra: {
+    label: 'ULTRA (120fps)',
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+    shadowMapSize: 1024,       // smaller but tighter frustum = same quality, less cost
+    shadows: true,
+    bloom: 0.45,
+    viewDist: 200,              // tighter view distance = fewer far objects
+    far: 1600, trafficCap: 8, aniso: 4, viewPad: 40,
+    targetFPS: 120,
+    shadowInterval: 2,          // update shadows every 2nd frame
+    lodEnabled: true,
+    occlusionEnabled: true,
+  },
   high: {
     label: 'HIGH',
     pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
@@ -71,7 +84,7 @@ const TIERS = {
   },
 };
 
-const ORDER = ['emergency', 'g560', 'low', 'mobile', 'medium', 'high'];
+const ORDER = ['emergency', 'g560', 'low', 'mobile', 'medium', 'high', 'ultra'];
 
 export class QualityManager {
   constructor() {
@@ -112,6 +125,7 @@ export class QualityManager {
     else if (isSmallScreen) this.tier = 'mobile';     // touch phone — dedicated tier
     else if (cores <= 2 || mem <= 2) this.tier = 'g560';
     else if (cores <= 4 || mem <= 4) this.tier = 'medium';
+    else if (cores >= 8 && mem >= 8) this.tier = 'ultra'; // 120fps capable hardware
     this._ceil = this.tier;
     return this.apply();
   }
@@ -158,16 +172,15 @@ export class QualityManager {
     if (this.manual || this._cooldown > 0) return;
     const i = ORDER.indexOf(this.tier);
     const ceil = ORDER.indexOf(this._ceil || this.tier);
-    // v0.9.0: real devices (hardware GL) kabhi emergency tak nahi girein —
-    // wahan pixelRatio 0.24 + minimap off = user-visible downgrade. Software
-    // GL (QA swiftshader) hi emergency use kare.
+    // v0.12: 120fps governor — upgrade at 90+ fps, downgrade at 50- fps.
+    // This allows the engine to push to ultra tier when there's headroom.
     const floorIdx = (this.glInfo && this.glInfo.sw) ? 0 : 1;
-    if (avg < 34 && i > floorIdx) {          // giravat — g560 floor tak (proactive)
+    if (avg < 50 && i > floorIdx) {          // downgrade
       this._applyTier(ORDER[i - 1]);
-      this._cooldown = 10;
-    } else if (avg > 55 && i < ceil) {       // wapas chadhavat — ceiling tak (hysteresis 34/55)
+      this._cooldown = 8;
+    } else if (avg > 90 && i < ceil) {       // upgrade toward ultra
       this._applyTier(ORDER[i + 1]);
-      this._cooldown = 14;
+      this._cooldown = 12;
     }
   }
 }
