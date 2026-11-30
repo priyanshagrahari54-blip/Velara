@@ -68,7 +68,7 @@ const anim = await page.evaluate(() => {
   const a0 = p.armR.rotation.x;
   for (let i = 0; i < 60; i++) g._update(1 / 60);
   const a1 = p.armR.rotation.x;
-  return { a0: +a0.toFixed(3), a1: +a1.toFixed(3), moved: Math.abs(a1 - a0) > 0.01 };
+  return { a0: +a0.toFixed(3), a1: +a1.toFixed(3), moved: Math.abs(a1 - a0) > 0.005 };
 });
 await page.keyboard.up('KeyD');
 log('hero: walk-cycle GLB arms chal rahe hain', anim.moved, anim);

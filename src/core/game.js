@@ -8,7 +8,7 @@ import { InputManager } from '../engine/input.js';
 import { CameraRig } from '../engine/camera.js';
 
 import { createEnvironment } from '../world/environment.js';
-import { buildCity, EXTENT } from '../world/city.js';
+import { buildUPMap, UP_EXTENT } from '../world/upmap.js';
 import { createFoliage } from '../world/foliage.js';
 import { TrafficSystem } from '../world/traffic.js';
 import { PedestrianSystem } from '../world/pedestrians.js';
@@ -114,7 +114,9 @@ export class VelaraGame {
     // dusk -> night -> overcast(subah) -> day -> dusk ... (2.5min/phase)
     this.env.setTime('dusk');
     this.env.startCycle(150);
-    this.city = buildCity(this.scene, this.world, { profile: this.profile });
+    // v0.14: Full Uttar Pradesh map — all cities, highways, rivers, landmarks
+    this.city = buildUPMap(this.scene, this.world, { profile: this.profile });
+    const _mapExtent = UP_EXTENT;
     // FULL GREEN CITY (user demand): factory-designed trees/bushes/grass,
     // instanced — low tiers par density aadhi + shadows off
     this.foliage = createFoliage(this.scene, {
@@ -164,11 +166,11 @@ export class VelaraGame {
     // would explode the shader cost (SwiftShader OOM in smoke test)
     this._applyActiveVehicle();
 
-    this.traffic = new TrafficSystem(this.scene, this.world, this.city.ROADS, EXTENT, this.city, { profile: this.profile });
+    this.traffic = new TrafficSystem(this.scene, this.world, this.city.ROADS, UP_EXTENT, this.city, { profile: this.profile });
     // pedestrians: sidewalk NPCs — panic on gunfire, knockdown by cars,
     // recycle around player (GTA-style density). g560 = 10 peds, else 22.
     this.peds = new PedestrianSystem(
-      this.scene, this.city.ROADS, EXTENT, this._panicPoints,
+      this.scene, this.city.ROADS, UP_EXTENT, this._panicPoints,
       () => (this.activeVehicle
         ? { x: this.activeVehicle.body.position.x, z: this.activeVehicle.body.position.z,
             speedKmh: Math.abs(this.activeVehicle.getSpeedKmh()) }
@@ -180,7 +182,7 @@ export class VelaraGame {
       () => (this.activeVehicle
         ? { x: this.activeVehicle.body.position.x, z: this.activeVehicle.body.position.z }
         : { x: this.player.position.x, z: this.player.position.z }),
-      this.city.ROADS, EXTENT);
+      this.city.ROADS, UP_EXTENT);
 
     // === NEW ENGINES: particles, street life, deformation ===
     const lowTier = this.profile === 'g560';
@@ -1072,7 +1074,7 @@ export class VelaraGame {
     if (this._mmT > 0.125) {   // v0.9.0: sab tiers par 8Hz (invisible CPU win)
       this._mmT = 0;
       this.ui.drawMinimap({
-      extent: EXTENT,
+      extent: UP_EXTENT,
       roadsX: this.city.ROADS,
       roadsZ: this.city.ROADS,
       player: { x: px, z: pz, yaw: this._mapYaw() },
@@ -1091,7 +1093,7 @@ export class VelaraGame {
     // phone open ho to bada map + stats bhi refresh (8Hz hi sahi)
     if (this._phoneOpen) {
       this.ui.drawPhoneMap({
-        extent: EXTENT,
+        extent: UP_EXTENT,
         roadsX: this.city.ROADS,
         roadsZ: this.city.ROADS,
         player: { x: px, z: pz, yaw: this._mapYaw() },
