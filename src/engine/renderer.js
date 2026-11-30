@@ -52,16 +52,16 @@ const GradeShader = {
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
       // contrast + hint of lift
-      c.rgb = (c.rgb - 0.5) * 1.065 + 0.503;
-      // split-tone grade
+      c.rgb = (c.rgb - 0.5) * 1.08 + 0.51;
+      // split-tone grade — cinematic teal-orange
       float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-      c.rgb += (1.0 - lum) * vec3(-0.014, -0.007, 0.016);   // cool shadows
-      c.rgb += lum * vec3(0.012, 0.005, -0.007);            // warm highlights
-      // saturation
-      c.rgb = mix(vec3(lum), c.rgb, 1.10);
-      // vignette
+      c.rgb += (1.0 - lum) * vec3(-0.02, 0.01, 0.025);   // teal shadows
+      c.rgb += lum * vec3(0.018, 0.008, -0.01);          // warm highlights
+      // saturation boost
+      c.rgb = mix(vec3(lum), c.rgb, 1.15);
+      // gentle vignette
       vec2 d = vUv - 0.5;
-      c.rgb *= 1.0 - dot(d, d) * 0.35;
+      c.rgb *= 1.0 - dot(d, d) * 0.30;
       // film grain (subtle, animated)
       float g = fract(sin(dot(vUv + fract(uTime * 0.37), vec2(12.9898, 78.233))) * 43758.5453);
       c.rgb += (g - 0.5) * 0.012;
@@ -81,7 +81,7 @@ export function createPostFX(renderer, scene, camera) {
     });
     const composer = new EffectComposer(renderer, target);
     composer.addPass(new RenderPass(scene, camera));
-    const bloom = new UnrealBloomPass(size.clone(), 0.35, 0.6, 0.85);
+    const bloom = new UnrealBloomPass(size.clone(), 0.42, 0.7, 0.82);
     composer.addPass(bloom);
     const grade = new ShaderPass(GradeShader);
     composer.addPass(grade);

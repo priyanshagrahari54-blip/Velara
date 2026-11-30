@@ -39,8 +39,8 @@ export const VEHICLE_PRESETS = {
     id: 'coupe',
     glb: 'assets/vehicles/velara-gt.glb', name: 'Velara GT', shape: 'coupe',
     desc: 'Drift king — balanced and playful',
-    paint: 0x10151d, glow: 0xff2fd8, tail: 0xff2233,
-    mass: 950, engine: 4200, reverse: 2100, brake: 32, steer: 0.55, topKmh: 185,
+    paint: 0x0a0d14, glow: 0xff2fd8, tail: 0xff2233,
+    mass: 950, engine: 4800, reverse: 2100, brake: 34, steer: 0.55, topKmh: 195,
     slip: 2.5, wheelR: 0.42, width: 1.96, length: 4.5, cabinL: 2.05, cabinH: 0.46,
     horn: [392, 494], spotI: 85,
   },
@@ -116,16 +116,16 @@ export class GameVehicle {
     const wheelOptions = {
       radius: P.wheelR,
       directionLocal: new CANNON.Vec3(0, -1, 0),
-      suspensionStiffness: P.shape === 'van' ? 150 : P.shape === 'muscle' ? 175 : 160,
-      suspensionRestLength: P.wheelR,
+      suspensionStiffness: P.shape === 'van' ? 180 : P.shape === 'muscle' ? 220 : 200,
+      suspensionRestLength: P.wheelR * 1.1,
       frictionSlip: P.slip,
-      dampingRelaxation: 4.0,
-      dampingCompression: 6.4,
-      maxSuspensionForce: 250000,
-      rollInfluence: P.shape === 'van' ? 0.06 : 0.04,
+      dampingRelaxation: 5.5,
+      dampingCompression: 8.0,
+      maxSuspensionForce: 300000,
+      rollInfluence: P.shape === 'van' ? 0.08 : 0.05,
       axleLocal: new CANNON.Vec3(1, 0, 0),
       chassisConnectionPointLocal: new CANNON.Vec3(1, 0, 1),
-      maxSuspensionTravel: 0.35,
+      maxSuspensionTravel: 0.4,
       customSlidingRotationalSpeed: -32,
       useCustomSlidingRotationalSpeed: true,
     };
@@ -307,11 +307,12 @@ export class GameVehicle {
 
   _buildMesh(P) {
     const paint = new THREE.MeshPhysicalMaterial({
-      color: P.paint, metalness: 0.85, roughness: 0.3,
-      clearcoat: 1.0, clearcoatRoughness: 0.12, envMapIntensity: 1.4,
+      color: P.paint, metalness: 0.9, roughness: 0.22,
+      clearcoat: 1.0, clearcoatRoughness: 0.06, envMapIntensity: 1.6,
     });
     const glass = new THREE.MeshPhysicalMaterial({
-      color: 0x05070c, metalness: 0.9, roughness: 0.06, envMapIntensity: 1.8,
+      color: 0x05070c, metalness: 0.95, roughness: 0.04, envMapIntensity: 2.0,
+      transmission: 0.3, transparent: true, opacity: 0.85,
     });
     const trim = new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.7, metalness: 0.4 });
     const g = this.group;
@@ -376,12 +377,26 @@ export class GameVehicle {
     addBox(trim, 0.12, 0.16, L - 1.1, W / 2 - 0.02, -0.18, 0);
     addBox(trim, 0.12, 0.16, L - 1.1, -(W / 2 - 0.02), -0.18, 0);
 
-    // lights
-    const hlMat = new THREE.MeshBasicMaterial({ color: 0xd8ecff });
+    // lights — emissive for night glow
+    const hlMat = new THREE.MeshStandardMaterial({
+      color: 0xd8ecff, emissive: 0xcfe0ff, emissiveIntensity: 2.0, roughness: 0.2,
+    });
     addBox(hlMat, 0.44, 0.13, 0.08, 0.62, 0.22, -(L / 2 + 0.02), false);
     addBox(hlMat, 0.44, 0.13, 0.08, -0.62, 0.22, -(L / 2 + 0.02), false);
-    this.tailMat = new THREE.MeshBasicMaterial({ color: P.tail });
+    // front grille
+    const grilleMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: 0.5, metalness: 0.8 });
+    addBox(grilleMat, W - 0.8, 0.16, 0.04, 0, 0.14, -(L / 2 + 0.01), false);
+    // fog lights
+    const fogMat = new THREE.MeshStandardMaterial({ color: 0xfff8e0, emissive: 0xffe8a0, emissiveIntensity: 1.5 });
+    addBox(fogMat, 0.1, 0.08, 0.04, 0.62, 0.05, -(L / 2 + 0.01), false);
+    addBox(fogMat, 0.1, 0.08, 0.04, -0.62, 0.05, -(L / 2 + 0.01), false);
+    this.tailMat = new THREE.MeshStandardMaterial({
+      color: P.tail, emissive: P.tail, emissiveIntensity: 1.5, roughness: 0.3,
+    });
     addBox(this.tailMat, W - 0.26, 0.11, 0.07, 0, 0.3, L / 2 + 0.02, false);
+    // license plate
+    const plateMat = new THREE.MeshStandardMaterial({ color: 0xf0f0f0, roughness: 0.4 });
+    addBox(plateMat, 0.4, 0.12, 0.02, 0, 0.15, L / 2 + 0.03, false);
     // (neon underglow REMOVED — S3 realistic art direction)
 
     // headlight spots

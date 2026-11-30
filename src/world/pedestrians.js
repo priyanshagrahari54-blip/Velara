@@ -79,6 +79,13 @@ export class PedestrianSystem {
       hatM.position.set(0, 1.45, 0);
       group.add(hatM);
     }
+    // simple face dots — eyes on front of head
+    const eyeDark = colGeo(new THREE.SphereGeometry(0.012, 4, 3), 0x1a1a1a);
+    const eyeL = new THREE.Mesh(eyeDark, PED_MAT);
+    eyeL.position.set(0.035, 1.32, 0.14);
+    const eyeR = new THREE.Mesh(eyeDark, PED_MAT);
+    eyeR.position.set(-0.035, 1.32, 0.14);
+    group.add(eyeL, eyeR);
     const core = new THREE.Mesh(mergeGeometries([
       colGeo(new THREE.BoxGeometry(0.42, 0.60, 0.24).translate(0, 0.85, 0), shirt),
       colGeo(new THREE.SphereGeometry(0.155, 8, 6).translate(0, 1.31, 0), skin),

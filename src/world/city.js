@@ -160,23 +160,93 @@ export function buildCity(scene, world, opts = {}) {
   asphaltTex.repeat.set(40, 40);
 
   const roadTex = canvasTexture(512, 512, (c, w, h) => {
+    // base asphalt — layered noise for realistic texture
     c.fillStyle = '#1b1d21'; c.fillRect(0, 0, w, h);
-    noise(c, w, h, 2200, 0.32);
-    // edge lines
-    c.fillStyle = 'rgba(210,210,215,0.55)';
+    // coarse gravel noise
+    noise(c, w, h, 3000, 0.3);
+    // fine grain
+    for (let i = 0; i < 4000; i++) {
+      const v = Math.floor(Math.random() * 40 + 20);
+      c.fillStyle = `rgba(${v},${v},${v+2},0.15)`;
+      c.fillRect(Math.random() * w, Math.random() * h, 1, 1);
+    }
+    // cracks
+    c.strokeStyle = 'rgba(0,0,0,0.4)'; c.lineWidth = 1;
+    for (let i = 0; i < 12; i++) {
+      c.beginPath();
+      let x = Math.random() * w, y = Math.random() * h;
+      c.moveTo(x, y);
+      for (let j = 0; j < 4; j++) {
+        x += (Math.random() - 0.5) * 60;
+        y += (Math.random() - 0.5) * 60;
+        c.lineTo(x, y);
+      }
+      c.stroke();
+    }
+    // pothole patches
+    for (let i = 0; i < 5; i++) {
+      const px = Math.random() * w, py = Math.random() * h;
+      const r = 3 + Math.random() * 8;
+      const grad = c.createRadialGradient(px, py, 0, px, py, r);
+      grad.addColorStop(0, 'rgba(10,10,12,0.6)');
+      grad.addColorStop(1, 'rgba(10,10,12,0)');
+      c.fillStyle = grad;
+      c.beginPath(); c.arc(px, py, r, 0, Math.PI * 2); c.fill();
+    }
+    // edge lines (solid white)
+    c.fillStyle = 'rgba(220,220,225,0.7)';
     c.fillRect(16, 0, 6, h); c.fillRect(w - 22, 0, 6, h);
-    // dashed center
-    c.fillStyle = 'rgba(230,230,235,0.75)';
+    // dashed center line (yellow)
+    c.fillStyle = 'rgba(220,200,80,0.8)';
     for (let y = 0; y < h; y += 64) c.fillRect(w / 2 - 4, y, 8, 34);
+    // lane divider (white dashed) between lanes
+    c.fillStyle = 'rgba(200,200,205,0.5)';
+    for (let y = 0; y < h; y += 64) {
+      c.fillRect(w * 0.28 - 2, y, 4, 34);
+      c.fillRect(w * 0.72 - 2, y, 4, 34);
+    }
+    // oil stains
+    for (let i = 0; i < 8; i++) {
+      const ox = Math.random() * w, oy = Math.random() * h;
+      const r = 5 + Math.random() * 15;
+      const grad = c.createRadialGradient(ox, oy, 0, ox, oy, r);
+      grad.addColorStop(0, 'rgba(15,15,15,0.3)');
+      grad.addColorStop(1, 'rgba(15,15,15,0)');
+      c.fillStyle = grad;
+      c.beginPath(); c.arc(ox, oy, r, 0, Math.PI * 2); c.fill();
+    }
   });
 
   const sidewalkTex = canvasTexture(256, 256, (c, w, h) => {
-    c.fillStyle = '#63666c'; c.fillRect(0, 0, w, h);
-    noise(c, w, h, 900, 0.25);
-    c.strokeStyle = 'rgba(30,32,36,0.6)'; c.lineWidth = 3;
+    c.fillStyle = '#71747a'; c.fillRect(0, 0, w, h);
+    noise(c, w, h, 1200, 0.2);
+    // concrete slab grid
+    c.strokeStyle = 'rgba(40,42,46,0.7)'; c.lineWidth = 3;
     for (let i = 0; i <= 4; i++) {
       c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64, h); c.stroke();
       c.beginPath(); c.moveTo(0, i * 64); c.lineTo(w, i * 64); c.stroke();
+    }
+    // slab color variation
+    for (let gx = 0; gx < 4; gx++) for (let gy = 0; gy < 4; gy++) {
+      if (Math.random() < 0.3) {
+        const shade = Math.random() < 0.5 ? 'rgba(60,60,65,0.3)' : 'rgba(100,100,105,0.2)';
+        c.fillStyle = shade;
+        c.fillRect(gx * 64 + 2, gy * 64 + 2, 60, 60);
+      }
+    }
+    // cracks
+    c.strokeStyle = 'rgba(20,22,25,0.5)'; c.lineWidth = 0.8;
+    for (let i = 0; i < 6; i++) {
+      c.beginPath();
+      let x = Math.random() * w, y = Math.random() * h;
+      c.moveTo(x, y);
+      for (let j = 0; j < 3; j++) { x += (Math.random()-0.5)*30; y += (Math.random()-0.5)*30; c.lineTo(x,y); }
+      c.stroke();
+    }
+    // gum stains
+    for (let i = 0; i < 4; i++) {
+      c.fillStyle = 'rgba(40,40,40,0.4)';
+      c.beginPath(); c.arc(Math.random()*w, Math.random()*h, 2+Math.random()*2, 0, Math.PI*2); c.fill();
     }
   });
   sidewalkTex.repeat.set(9, 9);
@@ -214,38 +284,122 @@ export function buildCity(scene, world, opts = {}) {
   const facades = [];
   // S3 overcast palette: beige / warm gray / brick / concrete (European mid-rise)
   const baseColors = ['#b5aa96', '#a79d8f', '#9a7360', '#939aa1'];
+  const trimColors = ['#6a6052', '#5a5048', '#6a4a3a', '#5a6068'];
   for (let v = 0; v < 4; v++) {
     const cols = 6, rows = 12, W = 256, H = 512;
     const cw = W / cols, ch = H / rows;
     const mapC = document.createElement('canvas'); mapC.width = W; mapC.height = H;
     const emiC = document.createElement('canvas'); emiC.width = W; emiC.height = H;
     const mc = mapC.getContext('2d'), ec = emiC.getContext('2d');
-    mc.fillStyle = baseColors[v]; mc.fillRect(0, 0, W, H);
-    noise(mc, W, H, 500, 0.15);
+    
+    // wall base with vertical gradient (weathering: top lighter, bottom darker)
+    const wallGrad = mc.createLinearGradient(0, 0, 0, H);
+    wallGrad.addColorStop(0, baseColors[v]);
+    wallGrad.addColorStop(0.7, baseColors[v]);
+    wallGrad.addColorStop(1, trimColors[v]);
+    mc.fillStyle = wallGrad;
+    mc.fillRect(0, 0, W, H);
+    
+    // concrete texture: streaks + water stains
+    for (let i = 0; i < 80; i++) {
+      const x = Math.random() * W;
+      const y = Math.random() * H;
+      const len = 20 + Math.random() * 60;
+      const a = 0.03 + Math.random() * 0.08;
+      mc.fillStyle = `rgba(40,40,40,${a})`;
+      mc.fillRect(x, y, 1 + Math.random(), len);
+    }
+    // water stain streaks under some windows
+    for (let i = 0; i < 30; i++) {
+      const x = Math.random() * W;
+      const y = Math.random() * H * 0.5 + H * 0.3;
+      mc.fillStyle = `rgba(60,50,40,0.06)`;
+      mc.fillRect(x, y, 3 + Math.random() * 4, 40 + Math.random() * 30);
+    }
+    noise(mc, W, H, 800, 0.12);
+    
     ec.fillStyle = '#000'; ec.fillRect(0, 0, W, H);
+    
     for (let r = 0; r < rows; r++) {
-      mc.fillStyle = 'rgba(0,0,0,0.35)';
-      mc.fillRect(0, r * ch + ch - 4, W, 4); // floor ledge
+      // floor ledge — darker band with shadow
+      mc.fillStyle = trimColors[v];
+      mc.fillRect(0, r * ch + ch - 5, W, 5);
+      mc.fillStyle = 'rgba(0,0,0,0.25)';
+      mc.fillRect(0, r * ch + ch - 2, W, 2);
+      
       for (let col = 0; col < cols; col++) {
-        const x = col * cw + 7, y = r * ch + 8, ww = cw - 14, wh = ch - 20;
+        const x = col * cw + 6, y = r * ch + 7, ww = cw - 12, wh = ch - 18;
         const lit = Math.random() < 0.34;
+        
+        // window frame (darker border)
+        mc.fillStyle = trimColors[v];
+        mc.fillRect(x - 2, y - 2, ww + 4, wh + 4);
+        
+        // window glass
         mc.fillStyle = '#0b0e14';
         mc.fillRect(x, y, ww, wh);
+        
+        // window cross divider (mullion)
+        mc.fillStyle = trimColors[v];
+        mc.fillRect(x + ww / 2 - 1, y, 2, wh);
+        mc.fillRect(x, y + wh / 2 - 1, ww, 2);
+        
         if (lit) {
           const warm = Math.random();
           const color = warm < 0.55 ? '#ffd9a0' : warm < 0.8 ? '#b8d4ff' : '#9fffe0';
+          // glass fill
           mc.fillStyle = color; mc.globalAlpha = 0.85;
-          mc.fillRect(x + 2, y + 2, ww - 4, wh - 4);
+          mc.fillRect(x + 2, y + 2, ww / 2 - 3, wh / 2 - 3);
+          mc.fillRect(x + ww / 2 + 1, y + 2, ww / 2 - 3, wh / 2 - 3);
+          mc.fillRect(x + 2, y + wh / 2 + 1, ww / 2 - 3, wh / 2 - 3);
+          mc.fillRect(x + ww / 2 + 1, y + wh / 2 + 1, ww / 2 - 3, wh / 2 - 3);
           mc.globalAlpha = 1;
+          // emissive for night glow
           ec.fillStyle = color;
           ec.fillRect(x + 2, y + 2, ww - 4, wh - 4);
+          // curtain variation — half-closed blinds
+          if (Math.random() < 0.3) {
+            mc.fillStyle = 'rgba(20,20,30,0.4)';
+            for (let by = y + 4; by < y + wh - 4; by += 4) {
+              if (Math.random() < 0.5) mc.fillRect(x + 2, by, ww - 4, 2);
+            }
+          }
         } else {
+          // dark glass with subtle reflection gradient
           const g = mc.createLinearGradient(x, y, x + ww, y + wh);
           g.addColorStop(0, '#141a26'); g.addColorStop(0.5, '#1d2635'); g.addColorStop(1, '#10141d');
           mc.fillStyle = g;
-          mc.fillRect(x, y, ww, wh);
+          mc.fillRect(x + 2, y + 2, ww / 2 - 3, wh / 2 - 3);
+          mc.fillRect(x + ww / 2 + 1, y + 2, ww / 2 - 3, wh / 2 - 3);
+          mc.fillRect(x + 2, y + wh / 2 + 1, ww / 2 - 3, wh / 2 - 3);
+          mc.fillRect(x + ww / 2 + 1, y + wh / 2 + 1, ww / 2 - 3, wh / 2 - 3);
+        }
+        
+        // AC unit on some windows (small box on sill)
+        if (Math.random() < 0.15) {
+          mc.fillStyle = '#8a8a8a';
+          mc.fillRect(x + ww * 0.2, y + wh - 6, 8, 5);
+          mc.fillStyle = '#3a3a3a';
+          mc.fillRect(x + ww * 0.2 + 3, y + wh - 5, 2, 3);
         }
       }
+    }
+    
+    // ground floor retail band — different texture
+    mc.fillStyle = trimColors[v];
+    mc.fillRect(0, H - ch * 0.8, W, ch * 0.8);
+    for (let col = 0; col < cols; col++) {
+      const x = col * cw + 4;
+      const ww = cw - 8;
+      // storefront glass
+      const g = mc.createLinearGradient(x, H - ch * 0.7, x, H);
+      g.addColorStop(0, '#1a2a3a');
+      g.addColorStop(1, '#0a1015');
+      mc.fillStyle = g;
+      mc.fillRect(x, H - ch * 0.7, ww, ch * 0.7);
+      // store sign
+      mc.fillStyle = ['#3a5a7a', '#5a3a2a', '#3a5a3a', '#5a5a3a'][col % 4];
+      mc.fillRect(x, H - ch * 0.75, ww, 8);
     }
     // licence-clean procedural facade (master-spec rule 5c): canvas map +
     // alag emissive canvas — raat mein sirf khidkiyan jalti hain, deewar nahi.

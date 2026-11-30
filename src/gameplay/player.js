@@ -69,10 +69,42 @@ export class Player {
     strip.position.set(0, 1.5, -0.155);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), skin);
     head.position.y = 1.79;
+    // FACE: eyes (whites + pupils), nose, mouth, ears
+    const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xf0f0f0, roughness: 0.3 });
+    const eyePupil = new THREE.MeshStandardMaterial({ color: 0x1a1a2a, roughness: 0.2 });
+    const noseM = new THREE.MeshStandardMaterial({ color: 0xa67a54, roughness: 0.6 });
+    const lipM = new THREE.MeshStandardMaterial({ color: 0x8a5a44, roughness: 0.7 });
+    // left eye
+    const eyeLW = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), eyeWhite);
+    eyeLW.position.set(0.04, 1.81, 0.13);
+    const eyeLP = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), eyePupil);
+    eyeLP.position.set(0.04, 1.81, 0.15);
+    // right eye
+    const eyeRW = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), eyeWhite);
+    eyeRW.position.set(-0.04, 1.81, 0.13);
+    const eyeRP = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), eyePupil);
+    eyeRP.position.set(-0.04, 1.81, 0.15);
+    // eyebrows
+    const browM = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 });
+    const browL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.008, 0.01), browM);
+    browL.position.set(0.04, 1.835, 0.14);
+    const browR = browL.clone(); browR.position.x = -0.04;
+    // nose
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.05, 4), noseM);
+    nose.position.set(0, 1.785, 0.16);
+    nose.rotation.x = Math.PI / 2;
+    // mouth
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.01), lipM);
+    mouth.position.set(0, 1.755, 0.15);
+    // ears
+    const earL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 4), skin);
+    earL.position.set(0.15, 1.79, 0.02); earL.scale.set(0.6, 1, 0.5);
+    const earR = earL.clone(); earR.position.x = -0.15;
     const hair = new THREE.Mesh(new THREE.SphereGeometry(0.158, 14, 10), hairM);
     hair.position.set(0, 1.83, 0.03);
     hair.scale.set(1, 0.95, 1);
-    g.add(pelvis, torso, collar, strip, head, hair);
+    g.add(pelvis, torso, collar, strip, head, eyeLW, eyeLP, eyeRW, eyeRP,
+      browL, browR, nose, mouth, earL, earR, hair);
 
     // arms (pivot at shoulder)
     this.armL = new THREE.Group(); this.armL.position.set(0.27, 1.58, 0);
