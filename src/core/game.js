@@ -13,6 +13,9 @@ import { createFoliage } from '../world/foliage.js';
 import { TrafficSystem } from '../world/traffic.js';
 import { PedestrianSystem } from '../world/pedestrians.js';
 import { AnimalSystem } from '../world/animals.js';
+import { ParticleEngine } from '../engine/particles.js';
+import { createStreetLife } from '../world/streetlife.js';
+import { DeformationEngine } from '../engine/deformation.js';
 
 import { Player } from '../gameplay/player.js';
 import { GameVehicle, VEHICLE_PRESETS, getVehiclePhysMat } from '../gameplay/vehicle.js';
@@ -164,6 +167,23 @@ export class VelaraGame {
         ? { x: this.activeVehicle.body.position.x, z: this.activeVehicle.body.position.z }
         : { x: this.player.position.x, z: this.player.position.z }),
       this.city.ROADS, EXTENT);
+
+    // === NEW ENGINES: particles, street life, deformation ===
+    const lowTier = this.profile === 'g560';
+    if (!lowTier) {
+      this.particles = new ParticleEngine(this.scene, false);
+      this.streetLife = createStreetLife(this.scene);
+    }
+    this.deformation = new DeformationEngine();
+
+    // Register active vehicle for deformation
+    if (this.activeVehicle) {
+      const bodyMeshes = this.activeVehicle.group.children.filter(
+        c => c.isMesh && c.geometry && c.geometry.attributes.position
+      );
+      this.deformation.register(this.activeVehicle.group, bodyMeshes);
+    }
+
     this.world.addContactMaterial(new CANNON.ContactMaterial(
       getVehiclePhysMat(), this.traffic.trafficMat, { friction: 0.2, restitution: 0.05 }));
 
@@ -715,6 +735,7 @@ export class VelaraGame {
   }
 
   _update(dt) {
+    this._totalTime = (this._totalTime || 0) + dt;
     // ------------------------------------------------------ player / car
     if (this.mode === 'foot') {
       const input = this.input.footInput();
@@ -842,6 +863,45 @@ export class VelaraGame {
     // ---------------------------------------------------- pedestrians
     this.peds.update(dt);
     this.animals.update(dt);
+
+    // ----------------------------------------------- new engines
+    if (this.particles) {
+      this.particles.update(dt);
+      // rain emission
+      if (this.env && this.env.state && this.env.state.weather === 'rain') {
+        const pp = this.activeVehicle ? this.activeVehicle.body.position : this.player.position;
+        this.particles.emitRain({ x: pp.x, y: pp.y, z: pp.z });
+      }
+      // vehicle exhaust smoke
+      if (this.activeVehicle && Math.random() < 0.4) {
+        const v = this.activeVehicle;
+        const P = v.preset;
+        const wp = v.group.localToWorld(new THREE.Vector3(0, 0.1, P.length / 2 + 0.1));
+        const spd = Math.abs(v.getSpeedKmh());
+        this.particles.emit('exhaust', {
+          x: wp.x, y: wp.y, z: wp.z,
+          vx: -v.body.velocity.x * 0.3, vy: 0.5 + Math.random(), vz: -v.body.velocity.z * 0.3,
+          size: 3 + Math.random() * 2, life: 0.8 + Math.random() * 0.4,
+          count: 1, spread: 0.15,
+        });
+        // tire smoke when braking hard at speed
+        if (spd > 40) {
+          const drift = Math.abs(v.body.angularVelocity.y);
+          if (drift > 0.3) {
+            for (const wx of [P.width / 2, -P.width / 2]) {
+              const twp = v.group.localToWorld(new THREE.Vector3(wx, 0.1, -P.length / 2 + 0.5));
+              this.particles.emit('tireSmoke', {
+                x: twp.x, y: twp.y, z: twp.z,
+                vx: -v.body.velocity.x * 0.2, vy: 1 + Math.random(), vz: -v.body.velocity.z * 0.2,
+                size: 5 + Math.random() * 3, life: 1.5 + Math.random() * 0.5,
+                count: 2, spread: 0.3,
+              });
+            }
+          }
+        }
+      }
+    }
+    if (this.streetLife) this.streetLife.update(dt, this._totalTime || 0);
 
     // -------------------------------------------------------- environment
     this.env.update(dt, this.camera);

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadBuildingKit } from './buildings.js';
+import { asphaltNormal, concreteNormal, brickNormal } from '../engine/normalmaps.js';
 
 // ---------------------------------------------------------------------------
 // VELARA city generator: roads, buildings, neon, lamps, props, pickups
@@ -251,6 +252,12 @@ export function buildCity(scene, world, opts = {}) {
   });
   sidewalkTex.repeat.set(9, 9);
 
+  // Normal maps for surface micro-detail (engine/normalmaps.js)
+  const roadNormalTex = asphaltNormal(2.0);
+  roadNormalTex.repeat.set(40, 40);
+  const sidewalkNormalTex = concreteNormal(1.5);
+  sidewalkNormalTex.repeat.set(9, 9);
+
   const stripeTex = canvasTexture(128, 128, (c, w, h) => {
     c.fillStyle = '#c8a12e'; c.fillRect(0, 0, w, h);
     c.fillStyle = '#15151a';
@@ -413,9 +420,13 @@ export function buildCity(scene, world, opts = {}) {
     };
     const map = mkTex(mapC);
     const emissive = mkTex(emiC);
+    const bldgNormal = brickNormal(1.8);
+    bldgNormal.repeat.set(2, Math.max(3, Math.round(rows / 2)));
     const mat = new THREE.MeshStandardMaterial({
-      map, emissiveMap: emissive, emissive: 0xffffff, emissiveIntensity: 0.95,
+      map, normalMap: bldgNormal, emissiveMap: emissive,
+      emissive: 0xffffff, emissiveIntensity: 0.95,
       roughness: 0.82, metalness: 0.12,
+      normalScale: new THREE.Vector2(0.5, 0.5),
     });
     facades.push(mat);
   }
@@ -469,8 +480,9 @@ export function buildCity(scene, world, opts = {}) {
   scene.add(groundMesh);
 
   const roadMat = new THREE.MeshStandardMaterial({
-    map: roadTex, color: 0x99a0a8, roughness: 0.62, metalness: 0.15,
-    envMapIntensity: 1.0,
+    map: roadTex, normalMap: roadNormalTex,
+    color: 0x99a0a8, roughness: 0.62, metalness: 0.15,
+    envMapIntensity: 1.0, normalScale: new THREE.Vector2(0.8, 0.8),
   });
   const LEN = EXTENT * 2 + 30;
   // 60fps: saare 16 road-planes ek hi merged geometry (16 draws -> 1)
@@ -772,7 +784,9 @@ export function buildCity(scene, world, opts = {}) {
   // ------------------------------------------------------- blocks & buildings
   const beacons = [];
   const sideMat = new THREE.MeshStandardMaterial({
-    map: realTex('concrete.jpg', 6, 6), roughness: 0.9, metalness: 0.03,
+    map: sidewalkTex, normalMap: sidewalkNormalTex,
+    roughness: 0.9, metalness: 0.03,
+    normalScale: new THREE.Vector2(0.6, 0.6),
   });
   const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff3355 });
 

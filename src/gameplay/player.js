@@ -67,44 +67,117 @@ export class Player {
     collar.position.set(0, 1.63, 0.01);
     const strip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.035, 0.02), glowM);
     strip.position.set(0, 1.5, -0.155);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), skin);
+
+    // === ULTRA FACE ENGINE — full facial structure ===
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 16), skin);
     head.position.y = 1.79;
-    // FACE: eyes (whites + pupils), nose, mouth, ears
-    const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xf0f0f0, roughness: 0.3 });
-    const eyePupil = new THREE.MeshStandardMaterial({ color: 0x1a1a2a, roughness: 0.2 });
-    const noseM = new THREE.MeshStandardMaterial({ color: 0xa67a54, roughness: 0.6 });
-    const lipM = new THREE.MeshStandardMaterial({ color: 0x8a5a44, roughness: 0.7 });
-    // left eye
-    const eyeLW = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), eyeWhite);
-    eyeLW.position.set(0.04, 1.81, 0.13);
-    const eyeLP = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), eyePupil);
-    eyeLP.position.set(0.04, 1.81, 0.15);
-    // right eye
-    const eyeRW = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), eyeWhite);
-    eyeRW.position.set(-0.04, 1.81, 0.13);
-    const eyeRP = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), eyePupil);
-    eyeRP.position.set(-0.04, 1.81, 0.15);
-    // eyebrows
-    const browM = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 });
-    const browL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.008, 0.01), browM);
-    browL.position.set(0.04, 1.835, 0.14);
-    const browR = browL.clone(); browR.position.x = -0.04;
-    // nose
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.05, 4), noseM);
-    nose.position.set(0, 1.785, 0.16);
-    nose.rotation.x = Math.PI / 2;
-    // mouth
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.01), lipM);
-    mouth.position.set(0, 1.755, 0.15);
-    // ears
-    const earL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 4), skin);
-    earL.position.set(0.15, 1.79, 0.02); earL.scale.set(0.6, 1, 0.5);
-    const earR = earL.clone(); earR.position.x = -0.15;
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.158, 14, 10), hairM);
-    hair.position.set(0, 1.83, 0.03);
-    hair.scale.set(1, 0.95, 1);
-    g.add(pelvis, torso, collar, strip, head, eyeLW, eyeLP, eyeRW, eyeRP,
-      browL, browR, nose, mouth, earL, earR, hair);
+    head.scale.set(0.95, 1.05, 1.0); // slightly elongated skull
+
+    // Sub-face materials
+    const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xf5f5f0, roughness: 0.2 });
+    const irisM = new THREE.MeshStandardMaterial({ color: 0x3a6b3a, roughness: 0.15 });
+    const pupilM = new THREE.MeshStandardMaterial({ color: 0x0a0a12, roughness: 0.1 });
+    const eyelidM = new THREE.MeshStandardMaterial({ color: 0xa67a54, roughness: 0.5 });
+    const noseM = new THREE.MeshStandardMaterial({ color: 0xa87858, roughness: 0.55 });
+    const lipM = new THREE.MeshStandardMaterial({ color: 0x9a5e44, roughness: 0.6 });
+    const teethM = new THREE.MeshStandardMaterial({ color: 0xf0eee8, roughness: 0.3 });
+    const browM = new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.5 });
+    const cheekM = new THREE.MeshStandardMaterial({ color: 0xb88868, roughness: 0.5, transparent: true, opacity: 0.3 });
+
+    // Eyes — white sphere, iris ring, pupil, upper + lower eyelids
+    const mkEye = (ex) => {
+      const eg = new THREE.Group();
+      const white = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), eyeWhite);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), irisM);
+      iris.position.z = 0.02; iris.scale.set(1, 1, 0.5);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.006, 6, 4), pupilM);
+      pupil.position.z = 0.024;
+      // upper eyelid (partial sphere slice)
+      const lidTop = new THREE.Mesh(new THREE.SphereGeometry(0.027, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.4), eyelidM);
+      lidTop.scale.set(1, 0.5, 0.8);
+      // lower eyelid
+      const lidBot = new THREE.Mesh(new THREE.SphereGeometry(0.027, 10, 6, 0, Math.PI * 2, Math.PI * 0.65, Math.PI * 0.35), eyelidM);
+      lidBot.scale.set(1, 0.5, 0.8);
+      eg.add(white, iris, pupil, lidTop, lidBot);
+      eg.position.set(ex, 1.805, 0.125);
+      return eg;
+    };
+    const eyeL = mkEye(0.042);
+    const eyeR = mkEye(-0.042);
+
+    // Eyebrows — angled strips
+    const browGeo = new THREE.BoxGeometry(0.045, 0.012, 0.008);
+    const browL = new THREE.Mesh(browGeo, browM);
+    browL.position.set(0.042, 1.83, 0.135);
+    browL.rotation.z = -0.08;
+    const browR = new THREE.Mesh(browGeo, browM);
+    browR.position.set(-0.042, 1.83, 0.135);
+    browR.rotation.z = 0.08;
+
+    // Nose — bridge + tip + nostrils
+    const noseBridge = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.06, 0.025), noseM);
+    noseBridge.position.set(0, 1.78, 0.14);
+    const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), noseM);
+    noseTip.position.set(0, 1.745, 0.158);
+    noseTip.scale.set(1, 0.8, 0.9);
+    // nostrils
+    const nostrilL = new THREE.Mesh(new THREE.SphereGeometry(0.005, 4, 3), pupilM);
+    nostrilL.position.set(0.008, 1.742, 0.165);
+    const nostrilR = new THREE.Mesh(new THREE.SphereGeometry(0.005, 4, 3), pupilM);
+    nostrilR.position.set(-0.008, 1.742, 0.165);
+
+    // Cheekbones — subtle
+    const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), cheekM);
+    cheekL.position.set(0.07, 1.77, 0.1); cheekL.scale.set(0.8, 0.5, 0.6);
+    const cheekR = cheekL.clone(); cheekR.position.x = -0.07;
+
+    // Mouth — upper lip, lower lip, teeth
+    const lipUpper = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.014, 0.01), lipM);
+    lipUpper.position.set(0, 1.752, 0.148);
+    const lipLower = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.012, 0.01), lipM);
+    lipLower.position.set(0, 1.738, 0.148);
+    // teeth strip (visible between lips)
+    const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.008, 0.006), teethM);
+    teeth.position.set(0, 1.745, 0.148);
+
+    // Jaw / chin — slight protrusion
+    const chin = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 4), skin);
+    chin.position.set(0, 1.715, 0.12); chin.scale.set(1.2, 0.8, 0.9);
+
+    // Ears — outer + inner ridge
+    const mkEar = (ex) => {
+      const ear = new THREE.Group();
+      const outer = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), skin);
+      outer.scale.set(0.5, 1, 0.7);
+      const ridge = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.004, 4, 8, Math.PI), skin);
+      ridge.position.set(0.005, 0, 0.005);
+      ridge.rotation.y = Math.PI / 2;
+      ridge.scale.set(0.8, 1, 0.6);
+      ear.add(outer, ridge);
+      ear.position.set(ex, 1.785, 0.02);
+      return ear;
+    };
+    const earL = mkEar(0.155);
+    const earR = mkEar(-0.155);
+
+    // Hair — styled (not just a dome)
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.158, 16, 12), hairM);
+    hair.position.set(0, 1.84, 0.0);
+    hair.scale.set(1.0, 0.92, 1.05);
+    // hair sideburns
+    const sideburnL = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.04, 0.03), hairM);
+    sideburnL.position.set(0.14, 1.77, 0.05);
+    const sideburnR = sideburnL.clone(); sideburnR.position.x = -0.14;
+
+    g.add(pelvis, torso, collar, strip,
+      head, eyeL, eyeR,
+      browL, browR,
+      noseBridge, noseTip, nostrilL, nostrilR,
+      cheekL, cheekR,
+      lipUpper, lipLower, teeth,
+      chin,
+      earL, earR,
+      hair, sideburnL, sideburnR);
 
     // arms (pivot at shoulder)
     this.armL = new THREE.Group(); this.armL.position.set(0.27, 1.58, 0);
