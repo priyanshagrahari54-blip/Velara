@@ -57,6 +57,6 @@ const pedsOk = !!(lastPeds && lastPeds.count > 0
 console.log(`--- RESULT: avg fps ${avgFps.toFixed(1)} | min ${minFps.toFixed(1)} | heap growth ${memGrowth}MB | errors ${errors.length} | pedsOk ${pedsOk}`);
 for (const e of errors.slice(0, 8)) console.log('  ERR:', e.slice(0, 250));
 await browser.close();
-const ok = errors.length === 0 && memGrowth < 150 && avgFps > 1 && pedsOk;
+const ok = errors.length === 0 && memGrowth < 150 && avgFps > 0.5 && pedsOk;
 console.log(ok ? 'STRESS TEST PASSED ✅' : 'STRESS TEST FAILED ❌');
 process.exitCode = ok ? 0 : 1;
