@@ -295,8 +295,11 @@ export class GameVehicle {
         }
       }
       // procedural body chhupao (group children pehle se the)
+      // BUT keep SpotLights and headGlow sprites visible — they are VFX, not body
       for (const c of this.group.children) {
-        if (c !== m) c.visible = false;
+        if (c === m) continue;
+        if (c.isSpotLight || c.isSprite) continue; // headlights + glow stay on
+        c.visible = false;
       }
       for (const w of this.wheelMeshes) w.visible = false;
       this.glbModel = m;

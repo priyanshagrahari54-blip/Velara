@@ -455,6 +455,8 @@ export class VelaraGame {
     for (const v of this.vehicles) {
       const on = v === this.activeVehicle;
       for (const s of v.spots) s.visible = on;
+      // headGlow sprites also follow active vehicle visibility
+      if (v.headGlow) for (const sp of v.headGlow) sp.visible = on;
     }
     if (this.cameraRig) this.cameraRig.car = this.activeVehicle;
   }

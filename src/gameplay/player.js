@@ -63,6 +63,7 @@ export class Player {
     pelvis.position.y = 1.02;
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.28), jacket);
     torso.position.y = 1.38;
+    this.torsoMesh = torso;
     const collar = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.1, 0.32), hoodM);
     collar.position.set(0, 1.63, 0.01);
     const strip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.035, 0.02), glowM);
@@ -72,6 +73,7 @@ export class Player {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 16), skin);
     head.position.y = 1.79;
     head.scale.set(0.95, 1.05, 1.0); // slightly elongated skull
+    this.headMesh = head;
 
     // Sub-face materials
     const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xf5f5f0, roughness: 0.2 });
@@ -365,8 +367,27 @@ export class Player {
       this.armR.rotation.x = -0.5;
     }
 
+    // FULL BODY MOTION — torso bob, head sway, body lean, shoulder counter-rotate
+    const bob = Math.sin(this.phase * 2) * speedRatio * 0.04;
+    const sway = Math.sin(this.phase) * speedRatio * 0.03;
+    const lean = speedRatio * 0.08;
+
+    if (this.torsoMesh) {
+      this.torsoMesh.position.y = 1.38 + bob;
+      this.torsoMesh.rotation.z = sway;
+      this.torsoMesh.rotation.x = lean;
+    }
+    if (this.headMesh) {
+      this.headMesh.position.y = 1.79 + bob * 0.5;
+      this.headMesh.rotation.z = -sway * 0.5;
+    }
+    if (this.armL) this.armL.position.y = 1.58 + bob * 0.3;
+    if (this.armR) this.armR.position.y = 1.58 + bob * 0.3;
+    if (this.legL) this.legL.position.x = 0.11 + sway * 0.5;
+    if (this.legR) this.legR.position.x = -0.11 + sway * 0.5;
+
     // sync
-    this.group.position.set(p.x, p.y - 0.42, p.z);
+    this.group.position.set(p.x, p.y - 0.42 + bob * 0.5, p.z);
     this.group.quaternion.set(0, 0, 0, 1);
   }
 }

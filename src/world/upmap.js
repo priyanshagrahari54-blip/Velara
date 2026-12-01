@@ -17,8 +17,70 @@ export function buildUPMap(scene, world, opts = {}) {
 
   // --- Ground plane (state base) ---
   const groundGeo = new THREE.PlaneGeometry(UP_EXTENT * 2, UP_EXTENT * 2);
+  // --- Ground plane (state base) — satellite-like terrain texture ---
+  const groundCanvas = document.createElement('canvas');
+  groundCanvas.width = groundCanvas.height = 1024;
+  const gc = groundCanvas.getContext('2d');
+  // Base terrain — green/brown agricultural land
+  gc.fillStyle = '#4a5a3a'; gc.fillRect(0, 0, 1024, 1024);
+  // Agricultural field patches (different crop colors)
+  for (let i = 0; i < 80; i++) {
+    const fx = Math.random() * 1024, fy = Math.random() * 1024;
+    const fw = 40 + Math.random() * 80, fh = 30 + Math.random() * 60;
+    const colors = ['#5a6a4a', '#6a7a5a', '#4a6a3a', '#7a8a5a', '#3a5a2a', '#8a9a6a'];
+    gc.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+    gc.fillRect(fx, fy, fw, fh);
+  }
+  // Urban areas (gray patches around city positions)
+  for (const city of UP_CITIES) {
+    const cx = ((city.x / UP_EXTENT) + 0.5) * 1024;
+    const cz = ((city.z / UP_EXTENT) + 0.5) * 1024;
+    const r = (city.radius / UP_EXTENT) * 1024 * 1.5;
+    const g2 = gc.createRadialGradient(cx, cz, 0, cx, cz, r);
+    g2.addColorStop(0, '#6a6a6a');
+    g2.addColorStop(0.5, '#5a6a5a');
+    g2.addColorStop(1, 'rgba(90,106,74,0)');
+    gc.fillStyle = g2;
+    gc.fillRect(cx - r, cz - r, r * 2, r * 2);
+  }
+  // River beds (blue-ish traces)
+  for (const river of UP_RIVERS) {
+    gc.strokeStyle = '#4a5a6a';
+    gc.lineWidth = 4;
+    gc.beginPath();
+    for (let i = 0; i < river.path.length; i++) {
+      const [x, z] = river.path[i];
+      const px = ((x / UP_EXTENT) + 0.5) * 1024;
+      const py = ((z / UP_EXTENT) + 0.5) * 1024;
+      if (i === 0) gc.moveTo(px, py); else gc.lineTo(px, py);
+    }
+    gc.stroke();
+  }
+  // Highway traces
+  const cityMap2 = {};
+  for (const c of UP_CITIES) cityMap2[c.code] = c;
+  gc.strokeStyle = '#3a3a3a'; gc.lineWidth = 2;
+  for (const hw of UP_HIGHWAYS) {
+    const f = cityMap2[hw.from], t = cityMap2[hw.to];
+    if (!f || !t) continue;
+    gc.beginPath();
+    gc.moveTo(((f.x / UP_EXTENT) + 0.5) * 1024, ((f.z / UP_EXTENT) + 0.5) * 1024);
+    gc.lineTo(((t.x / UP_EXTENT) + 0.5) * 1024, ((t.z / UP_EXTENT) + 0.5) * 1024);
+    gc.stroke();
+  }
+  // Noise texture for natural terrain feel
+  for (let i = 0; i < 5000; i++) {
+    const v = Math.floor(Math.random() * 30);
+    gc.fillStyle = `rgba(${v},${v+10},${v-5},0.15)`;
+    gc.fillRect(Math.random() * 1024, Math.random() * 1024, 2, 2);
+  }
+  const groundTex = new THREE.CanvasTexture(groundCanvas);
+  groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
+  groundTex.repeat.set(1, 1);
+  groundTex.colorSpace = THREE.SRGBColorSpace;
+
   const groundVisualMat = new THREE.MeshStandardMaterial({
-    color: 0x5a6a4a, roughness: 0.9, metalness: 0.02,
+    map: groundTex, color: 0x6a7a5a, roughness: 0.92, metalness: 0.02,
   });
   const ground = new THREE.Mesh(groundGeo, groundVisualMat);
   ground.rotation.x = -Math.PI / 2;
