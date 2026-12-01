@@ -48,18 +48,22 @@ const TIERS = {
     far: 900, trafficCap: 8, aniso: 2, viewPad: 36,
   },
   mobile: {
-    label: 'MOBILE',
-    pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
-    shadowMapSize: 1024,
+    label: 'MOBILE (120fps)',
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 1.0),  // cap at 1.0 for 120fps
+    shadowMapSize: 512,       // smaller shadow map = faster on mobile GPU
     shadows: true,
-    bloom: 0,
-    maxLights: 14,
-    viewDist: 190,
-    far: 1400, trafficCap: 8, aniso: 2, viewPad: 36,
+    bloom: 0.2,               // light bloom for visual quality
+    maxLights: 8,             // fewer lights = faster fragment shaders
+    viewDist: 160,            // tighter view = fewer objects to render
+    far: 1200, trafficCap: 6, aniso: 2, viewPad: 30,
+    targetFPS: 120,
+    shadowInterval: 3,        // update shadows every 3rd frame on mobile
+    lodEnabled: true,
+    occlusionEnabled: true,
   },
   g560: {
-    label: 'G560 (max speed)',
-    pixelRatio: 0.55,      // render at 55% resolution - huge win on old iGPUs
+    label: 'G560 / LOW MOBILE',
+    pixelRatio: 0.55,
     shadowMapSize: 256,
     shadows: false,
     bloom: 0,

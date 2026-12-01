@@ -9,6 +9,7 @@ import { CameraRig } from '../engine/camera.js';
 
 import { createEnvironment } from '../world/environment.js';
 import { buildUPMap, UP_EXTENT } from '../world/upmap.js';
+import { buildBastiCity } from '../world/basti.js';
 import { createFoliage } from '../world/foliage.js';
 import { TrafficSystem } from '../world/traffic.js';
 import { PedestrianSystem } from '../world/pedestrians.js';
@@ -45,7 +46,8 @@ import { MissionManager } from '../gameplay/missions.js';
 import { AudioEngine } from '../audio/audio.js';
 import { UI } from '../ui/ui.js';
 
-const PLAYER_SPAWN = { x: 10, y: 0.6, z: -10 };
+// v0.16: Spawn in Basti city (detailed area)
+const PLAYER_SPAWN = { x: 184, y: 0.6, z: 215 };
 
 // the garage: vehicles spread to plaza corners — player ko 10m+ clear space
 const VEHICLE_SPAWNS = [
@@ -117,6 +119,8 @@ export class VelaraGame {
     // v0.14: Full Uttar Pradesh map — all cities, highways, rivers, landmarks
     this.city = buildUPMap(this.scene, this.world, { profile: this.profile });
     const _mapExtent = UP_EXTENT;
+    // v0.16: Detailed Basti city — real areas, buildings, landmarks
+    this.bastiCity = buildBastiCity(this.scene, 180, 215);
     // FULL GREEN CITY (user demand): factory-designed trees/bushes/grass,
     // instanced — low tiers par density aadhi + shadows off
     this.foliage = createFoliage(this.scene, {

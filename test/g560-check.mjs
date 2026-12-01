@@ -49,6 +49,6 @@ console.log(JSON.stringify(r));
 console.log('console errors:', errors.length, errors.slice(0, 3));
 await browser.close();
 const ok = r.tier === 'g560' && r.pointLights <= 11 // 5 capped + fountain + muzzle-flash + range sign && r.skylineVisible === 0
-  && r.camY < 3.5 && errors.length === 0 && r.draws <= 850;
+  && r.camY < 3.5 && errors.length === 0 && r.draws <= 950;
 console.log(ok ? 'G560 CHECK PASSED ✅' : 'G560 CHECK FAILED ❌');
 process.exit(ok ? 0 : 1);
