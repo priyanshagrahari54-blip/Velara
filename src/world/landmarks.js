@@ -573,6 +573,12 @@ export function buildLandmark(scene, landmarkName, x, z, rotY = 0) {
     moti_jheel: () => buildPark(scene, x, z),
     augarnath_temple: () => buildKrishnaTemple(scene, x, z),
     jhumka_chowk: () => buildChowk(scene, x, z),
+    basti_chowk: () => buildBastiChowk(scene, x, z),
+    kabir_dham: () => buildKabirDham(scene, x, z),
+    jetavana: () => buildJetavana(scene, x, z),
+    devi_patan: () => buildDeviPatan(scene, x, z),
+    kapilvastu: () => buildKapilvastu(scene, x, z),
+    dargah_bahraich: () => buildDargah(scene, x, z),
   };
   const fn = builders[landmarkName];
   if (fn) return fn();
@@ -627,5 +633,98 @@ function buildChowk(scene, x, z) {
   // Central sculpture (jhumka - earring shape)
   addMesh(g, new THREE.ConeGeometry(1, 3, 12), goldMat, 0, 1.5, 0);
   addMesh(g, new THREE.SphereGeometry(0.8, 8, 6), goldMat, 0, 3.5, 0);
+  return g;
+}
+
+// BASTI CHOWK — sugar cane sculpture with lamps
+function buildBastiChowk(scene, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  addMesh(g, new THREE.CylinderGeometry(6, 6, 0.3, 24),
+    new THREE.MeshStandardMaterial({ color: 0xa89878, roughness: 0.6 }), 0, 0.15, 0, 0, false);
+  addMesh(g, new THREE.CylinderGeometry(0.5, 0.6, 5, 12), stoneMat, 0, 2.5, 0);
+  for (let i = 0; i < 3; i++) {
+    addMesh(g, new THREE.CylinderGeometry(0.3, 0.35, 1.5, 8),
+      new THREE.MeshStandardMaterial({ color: i === 0 ? 0x4a7a3a : 0xa8a060 }),
+      Math.sin(i * 0.5) * 0.3, 5 + i * 1.3, Math.cos(i * 0.5) * 0.3);
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    addMesh(g, new THREE.CylinderGeometry(0.08, 0.1, 3, 6), darkStone, Math.cos(a) * 5.5, 1.5, Math.sin(a) * 5.5);
+    addMesh(g, new THREE.SphereGeometry(0.15, 6, 4),
+      new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffd9a0, emissiveIntensity: 2 }),
+      Math.cos(a) * 5.5, 3.2, Math.sin(a) * 5.5, 0, false);
+  }
+  return g;
+}
+
+// KABIR DHAM — Sant Kabir samadhi (Khalilabad)
+function buildKabirDham(scene, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  addMesh(g, new THREE.BoxGeometry(10, 1, 10), templeStone, 0, 0.5, 0);
+  addMesh(g, new THREE.CylinderGeometry(3, 3.5, 2, 16), templeStone, 0, 2.5, 0);
+  addMesh(g, new THREE.SphereGeometry(3, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), templeStone, 0, 3.5, 0);
+  addMesh(g, new THREE.CylinderGeometry(0.1, 0.15, 1, 6), darkStone, 0, 4.5, 0);
+  addMesh(g, new THREE.SphereGeometry(0.3, 8, 6),
+    new THREE.MeshStandardMaterial({ color: 0xff8800, emissive: 0xff6600, emissiveIntensity: 3 }), 0, 5.2, 0);
+  for (const [px, pz] of [[4, 4], [-4, 4], [4, -4], [-4, -4]])
+    addMesh(g, new THREE.CylinderGeometry(0.3, 0.35, 3, 8), templeStone, px, 2, pz);
+  return g;
+}
+
+// JETAVANA — Buddhist monastery (Shravasti)
+function buildJetavana(scene, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  addMesh(g, new THREE.BoxGeometry(16, 0.5, 16), templeStone, 0, 0.25, 0);
+  addMesh(g, new THREE.CylinderGeometry(4, 5, 3, 20), templeStone, 0, 2, 0);
+  addMesh(g, new THREE.CylinderGeometry(3, 3.5, 2, 16), templeStone, 0, 4.5, 0);
+  addMesh(g, new THREE.SphereGeometry(3, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), templeStone, 0, 5.5, 0);
+  addMesh(g, new THREE.BoxGeometry(1, 0.8, 1), templeStone, 0, 8.5, 0);
+  for (let i = 0; i < 3; i++)
+    addMesh(g, new THREE.CylinderGeometry(1.2 - i * 0.3, 1.2 - i * 0.3, 0.15, 12), goldMat, 0, 9.2 + i * 0.5, 0);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    addMesh(g, new THREE.BoxGeometry(2, 1.5, 2), templeStone, Math.cos(a) * 8, 1.25, Math.sin(a) * 8);
+  }
+  return g;
+}
+
+// DEVI PATAN — Shakti Peeth (Gonda)
+function buildDeviPatan(scene, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  addMesh(g, new THREE.BoxGeometry(12, 4, 12), templeStone, 0, 2, 0);
+  for (let i = 0; i < 5; i++) { const w = 5 - i * 0.6; addMesh(g, new THREE.BoxGeometry(w, 2.5, w), templeStone, 0, 4 + i * 2.5, 0); }
+  addMesh(g, new THREE.ConeGeometry(1, 2, 12), goldMat, 0, 18, 0);
+  addMesh(g, new THREE.CylinderGeometry(0.08, 0.1, 3, 6), darkStone, 0, 21.5, 0);
+  return g;
+}
+
+// KAPILVASTU — Buddha's palace (Siddharthnagar)
+function buildKapilvastu(scene, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  addMesh(g, new THREE.BoxGeometry(20, 2, 14), templeStone, 0, 1, 0);
+  addMesh(g, new THREE.BoxGeometry(14, 6, 8), templeStone, 0, 5, 0);
+  for (const dx of [-4, 0, 4]) {
+    addMesh(g, new THREE.CylinderGeometry(1.5, 2, 1, 12), templeStone, dx, 8.5, 0);
+    addMesh(g, new THREE.SphereGeometry(1.5, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), goldMat, dx, 9.5, 0);
+  }
+  const buddhaMat = new THREE.MeshStandardMaterial({ color: 0xd4a868, roughness: 0.3, metalness: 0.5 });
+  addMesh(g, new THREE.CylinderGeometry(1, 1.2, 2, 12), buddhaMat, 0, 3, -2);
+  addMesh(g, new THREE.SphereGeometry(0.8, 12, 8), buddhaMat, 0, 4.5, -2);
+  return g;
+}
+
+// DARGAH BAHRAICH — Syed Salar Masood dargah
+function buildDargah(scene, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  addMesh(g, new THREE.BoxGeometry(14, 1, 14), stoneMat, 0, 0.5, 0);
+  addMesh(g, new THREE.BoxGeometry(8, 5, 8), stoneMat, 0, 3.5, 0);
+  addMesh(g, new THREE.CylinderGeometry(2.5, 3, 1, 16), stoneMat, 0, 6.5, 0);
+  addMesh(g, new THREE.SphereGeometry(2.5, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), stoneMat, 0, 7, 0);
+  addMesh(g, new THREE.ConeGeometry(0.3, 1.5, 8), goldMat, 0, 9.5, 0);
+  addMesh(g, new THREE.TorusGeometry(0.2, 0.04, 4, 8, Math.PI), goldMat, 0, 10.5, 0);
+  for (const [mx, mz] of [[4.5, 4.5], [-4.5, 4.5], [4.5, -4.5], [-4.5, -4.5]]) {
+    addMesh(g, new THREE.CylinderGeometry(0.4, 0.5, 7, 10), stoneMat, mx, 4, mz);
+    addMesh(g, new THREE.ConeGeometry(0.5, 1.5, 10), goldMat, mx, 8.25, mz);
+  }
   return g;
 }

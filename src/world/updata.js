@@ -248,6 +248,98 @@ export const UP_CITIES = [
     style: 'nawabi',
     colors: [0x8a7a6a, 0x6a5a4a, 0x9a8a7a, 0x7a6a5a],
   },
+  {
+    name: 'Basti', code: 'BST', x: 180, z: 215,
+    type: 'trade', size: 'city',
+    population: '12L', district: 'Basti',
+    desc: 'Sugar belt hub — NH-30 ka center',
+    landmarks: ['basti_chowk'],
+    buildings: 28, radius: 32,
+    style: 'mixed',
+    colors: [0x7a7a5a, 0x6a6a4a, 0x8a8a6a, 0x5a5a3a],
+    river: 'kwano',
+  },
+  {
+    name: 'Khalilabad', code: 'KHL', x: 185, z: 235,
+    type: 'town', size: 'town',
+    population: '1L', district: 'Sant Kabir Nagar',
+    desc: 'Sant Kabir Dham — Kabir ki nagri',
+    landmarks: ['kabir_dham'],
+    buildings: 14, radius: 22,
+    style: 'temple',
+    colors: [0x9a8a6a, 0x8a7a5a, 0xaa9a7a, 0x7a6a4a],
+  },
+  {
+    name: 'Gonda', code: 'GND', x: 80, z: 155,
+    type: 'trade', size: 'town',
+    population: '2L', district: 'Gonda',
+    desc: 'Sugarcane belt — Devi Patan mandir',
+    landmarks: ['devi_patan'],
+    buildings: 16, radius: 24,
+    style: 'mixed',
+    colors: [0x6a7a5a, 0x5a6a4a, 0x7a8a6a, 0x4a5a3a],
+    river: 'ghaghara',
+  },
+  {
+    name: 'Bahraich', code: 'BRC', x: 35, z: 180,
+    type: 'historic', size: 'town',
+    population: '2L', district: 'Bahraich',
+    desc: 'Syed Salar Masood dargah — history ka shehar',
+    landmarks: ['dargah_bahraich'],
+    buildings: 16, radius: 24,
+    style: 'nawabi',
+    colors: [0x8a7a6a, 0x7a6a5a, 0x9a8a7a, 0x6a5a4a],
+  },
+  {
+    name: 'Shravasti', code: 'SRV', x: 50, z: 210,
+    type: 'pilgrimage', size: 'town',
+    population: '1L', district: 'Shravasti',
+    desc: 'Buddha vihar — Jetavana monastery',
+    landmarks: ['jetavana'],
+    buildings: 12, radius: 20,
+    style: 'temple',
+    colors: [0x9a9a6a, 0x8a8a5a, 0xaaaa7a, 0x7a7a4a],
+  },
+  {
+    name: 'Siddharthnagar', code: 'SDN', x: 140, z: 240,
+    type: 'pilgrimage', size: 'town',
+    population: '1L', district: 'Siddharthnagar',
+    desc: 'Kapilvastu — Buddha childhood nagri',
+    landmarks: ['kapilvastu'],
+    buildings: 12, radius: 20,
+    style: 'temple',
+    colors: [0x8a9a6a, 0x7a8a5a, 0x9aaa7a, 0x6a7a4a],
+  },
+  {
+    name: 'Deoria', code: 'DER', x: 260, z: 200,
+    type: 'trade', size: 'town',
+    population: '2L', district: 'Deoria',
+    desc: 'Sugar mills — NE UP trade center',
+    landmarks: [],
+    buildings: 14, radius: 22,
+    style: 'mixed',
+    colors: [0x6a8a5a, 0x5a7a4a, 0x7a9a6a, 0x4a6a3a],
+  },
+  {
+    name: 'Maharajganj', code: 'MHJ', x: 280, z: 230,
+    type: 'town', size: 'town',
+    population: '1L', district: 'Maharajganj',
+    desc: 'Border district — Nepal ke paas',
+    landmarks: [],
+    buildings: 10, radius: 18,
+    style: 'rural',
+    colors: [0x7a8a6a, 0x6a7a5a, 0x8a9a7a, 0x5a6a4a],
+  },
+  {
+    name: 'Ambedkar Nagar', code: 'ABN', x: 130, z: 140,
+    type: 'town', size: 'town',
+    population: '2L', district: 'Ambedkar Nagar',
+    desc: 'Sugar belt — Tanda textile hub',
+    landmarks: [],
+    buildings: 12, radius: 20,
+    style: 'mixed',
+    colors: [0x6a6a7a, 0x5a5a6a, 0x7a7a8a, 0x4a4a5a],
+  },
 ];
 
 // Rivers flowing through UP (simplified paths as point arrays)
@@ -280,17 +372,26 @@ export const UP_RIVERS = [
   },
   {
     name: 'Saryu', width: 10,
-    path: [ // Through Ayodhya
-      [80, 200], [100, 180], [120, 170], [140, 160], [160, 140],
+    path: [ // Through Ayodhya then joins Ghaghara
+      [80, 220], [90, 200], [100, 185], [110, 175], [120, 170], [130, 165], [140, 162],
     ],
     color: 0x5a7a8a,
   },
   {
     name: 'Ghaghara', width: 16,
-    path: [ // NE through Gorakhpur
-      [120, 320], [160, 280], [200, 250], [240, 240], [280, 200], [320, 160],
+    path: [ // W to NE through Bahraich, Gonda, Basti, Deoria, Gorakhpur
+      [-20, 200], [10, 195], [35, 185], [50, 175], [70, 165], [80, 155],
+      [100, 160], [130, 175], [160, 195], [180, 210], [200, 215], [230, 210],
+      [260, 200], [290, 195], [320, 180], [350, 160],
     ],
     color: 0x4a6a8a,
+  },
+  {
+    name: 'Kwano', width: 6,
+    path: [ // Small river through Basti
+      [160, 230], [170, 220], [180, 215], [190, 210], [200, 205],
+    ],
+    color: 0x5a7a8a,
   },
 ];
 
@@ -308,9 +409,11 @@ export const UP_HIGHWAYS = [
   // Lucknow-Varanasi via Sultanpur
   { from: 'LKO', to: 'SLN', type: 'nh', name: 'NH-731' },
   { from: 'SLN', to: 'PRY', type: 'nh', name: 'NH-731' },
-  // Lucknow-Ayodhya-Gorakhpur (NH-30)
+  // Lucknow-Ayodhya-Basti-Gorakhpur (NH-30)
   { from: 'LKO', to: 'AYD', type: 'nh', name: 'NH-30' },
-  { from: 'AYD', to: 'GRP', type: 'nh', name: 'NH-30' },
+  { from: 'AYD', to: 'BST', type: 'nh', name: 'NH-30' },
+  { from: 'BST', to: 'KHL', type: 'nh', name: 'NH-30' },
+  { from: 'KHL', to: 'GRP', type: 'nh', name: 'NH-30' },
   // Delhi-Meerut-Ghaziabad-Noida
   { from: 'MRT', to: 'GZB', type: 'nh', name: 'NH-9' },
   { from: 'GZB', to: 'NOI', type: 'nh', name: 'Noida Link' },
@@ -332,6 +435,26 @@ export const UP_HIGHWAYS = [
   // Varanasi-Azamgarh-Mau
   { from: 'VNS', to: 'AZM', type: 'state', name: 'SH' },
   { from: 'AZM', to: 'MAU', type: 'state', name: 'SH' },
+  // Basti connections — Basti is the hub of this region
+  { from: 'BST', to: 'DER', type: 'state', name: 'SH' },
+  { from: 'BST', to: 'SDN', type: 'state', name: 'SH' },
+  { from: 'BST', to: 'ABN', type: 'state', name: 'SH' },
+  { from: 'BST', to: 'GND', type: 'state', name: 'SH' },
+  // Gonda connections
+  { from: 'GND', to: 'BRC', type: 'state', name: 'SH' },
+  { from: 'GND', to: 'SRV', type: 'state', name: 'SH' },
+  { from: 'GND', to: 'AYD', type: 'state', name: 'SH' },
+  { from: 'GND', to: 'LKO', type: 'state', name: 'SH' },
+  // Khalilabad-Gorakhpur-Deoria-Maharajganj
+  { from: 'GRP', to: 'DER', type: 'state', name: 'SH' },
+  { from: 'GRP', to: 'MHJ', type: 'state', name: 'SH' },
+  { from: 'DER', to: 'MAU', type: 'state', name: 'SH' },
+  // Faizabad-Gonda
+  { from: 'FZD', to: 'GND', type: 'state', name: 'SH' },
+  // Bahraich-Shravasti-Siddharthnagar
+  { from: 'BRC', to: 'SRV', type: 'state', name: 'SH' },
+  { from: 'SRV', to: 'SDN', type: 'state', name: 'SH' },
+  { from: 'SDN', to: 'BST', type: 'state', name: 'SH' },
 ];
 
 // Districts (for minimap display)
@@ -340,7 +463,8 @@ export const UP_DISTRICTS = [
   { name: 'Kanpur-Bundelkhand', cities: ['KNP', 'JHS', 'ETW'], color: 0x6a8a4a },
   { name: 'Agra-Braj', cities: ['AGR', 'MTH', 'VRN', 'FBD'], color: 0x8a7a4a },
   { name: 'Prayagraj-Varanasi', cities: ['PRY', 'VNS', 'AZM', 'MAU', 'SLN'], color: 0x8a5a4a },
-  { name: 'Ayodhya-Gorakhpur', cities: ['AYD', 'GRP'], color: 0x5a7a5a },
+  { name: 'Ayodhya-Basti-Gorakhpur', cities: ['AYD', 'BST', 'KHL', 'GRP', 'DER', 'MHJ', 'SDN', 'ABN'], color: 0x5a7a5a },
+  { name: 'Gonda-Bahraich-Shravasti', cities: ['GND', 'BRC', 'SRV'], color: 0x6a8a5a },
   { name: 'NCR-Meerut', cities: ['GZB', 'NOI', 'MRT', 'SRE', 'MDB', 'BLY'], color: 0x5a5a8a },
   { name: 'Aligarh', cities: ['ALG'], color: 0x7a5a7a },
 ];
